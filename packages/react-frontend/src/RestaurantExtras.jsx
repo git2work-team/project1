@@ -3,41 +3,6 @@ import "./RestaurantExtras.css";
 import { getSavedRestaurants, saveRestaurant, unsaveRestaurant } from "./api";
 import { getCurrentUser } from "./auth";
 
-// Placeholder menus for now, matched to the mock restaurants by id.
-// Later this should come from the menu-items route.
-const mockMenus = {
-  1: [
-    { name: "Classic Pepperoni Slice", price: "$4.50" },
-    { name: "Garlic Bird Pizza", price: "$18.00" },
-    { name: "Veggie Pizza", price: "$17.00" },
-    { name: "Cinnabread", price: "$7.00" },
-  ],
-  2: [
-    { name: "Tri-Tip Sandwich", price: "$13.00" },
-    { name: "Pulled Pork Sandwich", price: "$11.50" },
-    { name: "Cheeseburger", price: "$9.00" },
-    { name: "Basket of Fries", price: "$5.00" },
-  ],
-  3: [
-    { name: "Carne Asada Taco", price: "$3.50" },
-    { name: "Al Pastor Burrito", price: "$10.00" },
-    { name: "Veggie Quesadilla", price: "$8.50" },
-    { name: "Chips and Salsa", price: "$4.00" },
-  ],
-  4: [
-    { name: "Latte", price: "$5.50" },
-    { name: "Cold Brew", price: "$5.00" },
-    { name: "Chai", price: "$5.25" },
-    { name: "Almond Croissant", price: "$4.75" },
-  ],
-  5: [
-    { name: "Breakfast Burrito", price: "$14.00" },
-    { name: "Buttermilk Pancakes", price: "$12.00" },
-    { name: "Veggie Scramble", price: "$13.50" },
-    { name: "Big Sky Noodle Bowl", price: "$16.00" },
-  ],
-};
-
 // Write a review / Add photos / Save buttons
 export function RestaurantActions(props) {
   const [saved, setSaved] = useState(false);
@@ -98,22 +63,6 @@ export function RestaurantActions(props) {
   );
 }
 
-export function RestaurantMenu(props) {
-  const items = mockMenus[props.restaurantId] || [];
-
-  return (
-    <section id="menu" className="rx-menu">
-      <h2>Menu</h2>
-      {items.length === 0 && <p>No menu items yet.</p>}
-      {items.map((item) => (
-        <div key={item.name} className="rx-menu-row">
-          <span>{item.name}</span>
-          <span>{item.price}</span>
-        </div>
-      ))}
-    </section>
-  );
-}
 //create a restaurant gallery
 export function RestaurantPhotos(props) {
   const [photoIndex, setPhotoIndex] = useState(0);

@@ -1,10 +1,12 @@
 import React, { useState, useEffect } from "react";
 import "./RestaurantPage.css";
-import { RestaurantPhotos, RestaurantActions, RestaurantMenu } from "./RestaurantExtras.jsx";
+import { RestaurantPhotos, RestaurantActions } from "./RestaurantExtras.jsx";
+import RestaurantMenu from "./RestaurantMenu.jsx";
 import { getReviewsByRestaurant, voteReview } from "./api.js";
 import { getCurrentUser } from "./auth.js";
 import OpenNowBadge from "./OpenNowBadge";
 import { deleteReview } from "./api.js";
+import ReportReview from "./ReportReview.jsx";
 function Stars(props) {
   return (
     <span>
@@ -116,7 +118,7 @@ function summarizeReviews(reviews) {
 function RestaurantPage(props) {
   const [reviews, setReviews] = useState([]);
   const [voting, setVoting] = useState(false);
-  const [, setVoteError] = useState("");
+  const [voteError, setVoteError] = useState("");
   useEffect(() => {
     if (!props.selectedRestaurant._id) {
       return;
@@ -275,9 +277,10 @@ function RestaurantPage(props) {
           <p>{restaurantToOpen.hours}</p>
         </section>
       </div>
-      <RestaurantMenu restaurantId={restaurantToOpen.id} />
+      <RestaurantMenu restaurantId={restaurantToOpen._id} />
       <section id="reviews" className="reviews">
         <h2>Reviews</h2>
+        {voteError && <p role="alert">{voteError}</p>}
         <button
           type="button"
           className="reviewCard"
@@ -363,6 +366,8 @@ function RestaurantPage(props) {
                   alt="Photo attached to this review"
                 ></img>
               ))}
+              {/* you can delete your own review, and report everyone else's */}
+              {!deleteButton && <ReportReview reviewId={review._id} />}
             </div>
           );
         })}

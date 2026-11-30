@@ -4,8 +4,10 @@ import RestaurantCard from "./RestaurantCard";
 
 function Browse(props) {
   const [searchTerm, setSearchTerm] = useState(props.initialSearch || "");
-  const [selectedCuisines, setSelectedCuisines] = useState([]); 
+  const [selectedCuisines, setSelectedCuisines] = useState([]);
   const [restaurants, setRestaurants] = useState([]);
+  const [loadStatus, setLoadStatus] = useState("loading");
+  const [cuisinesFailed, setCuisinesFailed] = useState(false);
   const [sortBy, setSortBy] = useState("");
   const [cuisinesList, setCuisinesList] = useState([]);
 
@@ -16,25 +18,31 @@ function Browse(props) {
           setCuisinesList(data);
         }
       })
-      .catch((err) => console.log("Failed to load cuisines: ", err.message));
+      .catch(() => setCuisinesFailed(true));
   }, []);
 
   useEffect(() => {
-    const filters = {
-      search: searchTerm,
-      cuisine: selectedCuisines,
-    };
-
-    getRestaurants(filters)
-      .then((data) => {
-        if (Array.isArray(data)) {
+    let active = true;
+    const timer = setTimeout(() => {
+      getRestaurants({ search: searchTerm, cuisine: selectedCuisines })
+        .then((data) => {
+          if (!active) return;
           setRestaurants(data);
-        }
-      })
-      .catch((error) => console.log(error.message));
+          setLoadStatus("loaded");
+        })
+        .catch(() => {
+          if (active) setLoadStatus("error");
+        });
+    }, 250);
+
+    return () => {
+      active = false;
+      clearTimeout(timer);
+    };
   }, [searchTerm, selectedCuisines]);
 
   const handleCuisineToggle = (cuisine) => {
+    setLoadStatus("loading");
     if (selectedCuisines.includes(cuisine)) {
       setSelectedCuisines(selectedCuisines.filter((c) => c !== cuisine));
     } else {
@@ -43,8 +51,9 @@ function Browse(props) {
   };
 
   const handleClearFilters = () => {
+    if (searchTerm || selectedCuisines.length) setLoadStatus("loading");
     setSearchTerm("");
-    setSelectedCuisines([]);
+    if (selectedCuisines.length) setSelectedCuisines([]);
     setSortBy("");
   };
 
@@ -64,30 +73,34 @@ function Browse(props) {
   return (
     <div style={{ padding: "20px", maxWidth: "1200px", margin: "0 auto" }}>
       <h1 style={{ marginBottom: "20px", color: "#000000" }}>Browse Restaurants</h1>
-      
-      <div 
-        style={{ 
-          display: "flex", 
+
+      <div
+        style={{
+          display: "flex",
           flexDirection: "column",
-          gap: "12px", 
-          marginBottom: "24px" 
+          gap: "12px",
+          marginBottom: "24px",
         }}
       >
         <input
           type="text"
           placeholder="Search by name, address, description..."
           value={searchTerm}
-          onChange={(e) => setSearchTerm(e.target.value)}
-          style={{ 
-            width: "100%", 
-            padding: "10px 14px", 
-            borderRadius: "8px", 
-            border: "1px solid #ccc" 
+          onChange={(e) => {
+            setLoadStatus("loading");
+            setSearchTerm(e.target.value);
+          }}
+          style={{
+            width: "100%",
+            padding: "10px 14px",
+            borderRadius: "8px",
+            border: "1px solid #ccc",
           }}
         />
 
         <div style={{ display: "flex", gap: "8px", flexWrap: "wrap", alignItems: "center" }}>
           <span style={{ fontWeight: "600", fontSize: "14px", marginRight: "4px" }}>Cuisines:</span>
+          {cuisinesFailed && <span role="alert">Could not load cuisine filters.</span>}
           {Array.isArray(cuisinesList) &&
             cuisinesList
               .filter((cuisine) => typeof cuisine === "string" && cuisine.trim() !== "")
@@ -119,12 +132,12 @@ function Browse(props) {
           <select
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value)}
-            style={{ 
-              flex: "1", 
+            style={{
+              flex: "1",
               minWidth: "150px",
-              padding: "10px 14px", 
-              borderRadius: "8px", 
-              border: "1px solid #ccc" 
+              padding: "10px 14px",
+              borderRadius: "8px",
+              border: "1px solid #ccc",
             }}
           >
             <option value="">Sort By: Default</option>
@@ -135,14 +148,14 @@ function Browse(props) {
 
           <button
             onClick={handleClearFilters}
-            style={{ 
-              padding: "10px 16px", 
-              borderRadius: "8px", 
+            style={{
+              padding: "10px 16px",
+              borderRadius: "8px",
               border: "1px solid #ccc",
               background: "#e0e0e0",
               color: "#333",
               cursor: "pointer",
-              fontWeight: "500"
+              fontWeight: "500",
             }}
           >
             Clear Filters
@@ -150,20 +163,28 @@ function Browse(props) {
         </div>
       </div>
 
-      <div 
-        style={{ 
-          display: "grid", 
-          gridTemplateColumns: "repeat(2, 1fr)", 
-          gap: "20px" 
+      <div
+        style={{
+          display: "grid",
+          gridTemplateColumns: "repeat(2, 1fr)",
+          gap: "20px",
         }}
       >
-        {sortedRestaurants.map((restaurant) => (
-          <RestaurantCard
-            key={restaurant._id}
-            restaurant={restaurant}
-            onClick={() => props.openRestaurant(restaurant)}
-          />
-        ))}
+        {loadStatus === "loading" && <p role="status">Loading restaurants...</p>}
+        {loadStatus === "error" && (
+          <p role="alert">Could not load restaurants. Try refreshing the page.</p>
+        )}
+        {loadStatus === "loaded" && sortedRestaurants.length === 0 && (
+          <p role="status">No restaurants match your filters.</p>
+        )}
+        {loadStatus === "loaded" &&
+          sortedRestaurants.map((restaurant) => (
+            <RestaurantCard
+              key={restaurant._id}
+              restaurant={restaurant}
+              onClick={() => props.openRestaurant(restaurant)}
+            />
+          ))}
       </div>
     </div>
   );

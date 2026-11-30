@@ -19,5 +19,9 @@ router.delete(
   requireAuth,
   savedRestaurantController.unsaveRestaurant
 );
-
+router.patch(
+  "/users/:userId/saved-restaurants/:restaurantId",
+  requireAuth,
+  savedRestaurantController.updateTried
+)
 export default router;

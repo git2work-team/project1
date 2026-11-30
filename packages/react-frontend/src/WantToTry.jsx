@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { getCurrentUser } from "./auth.js";
 import { getSavedRestaurants, unsaveRestaurant } from "./api.js";
 import "./WantToTry.css";
+import { updateSavedRestaurantTried } from "./api.js";
 
 const deals = [
   "Woodstock's Pizza - deal of the week",
@@ -55,22 +56,31 @@ function WantToTry(props) {
     }
     getSavedRestaurants(user._id)
       .then((data) => {
-        console.log("Saved restaurants: ", data);
-        const restaurants = data.map((saved) => saved.restaurantId).filter(Boolean);
+        const restaurants = data
+          .filter((saved) => saved.restaurantId)
+          .map((saved) => ({ ...saved.restaurantId, tried: saved.tried ?? false }));
         setSpots(restaurants);
       })
       .catch((error) => {
         setError(error.message);
       });
   }, []);
-  function toggleTried(id) {
-    const updated = spots.map((spot) => {
-      if (spot._id === id) {
-        return { ...spot, tried: !spot.tried };
-      }
-      return spot;
-    });
-    setSpots(updated);
+  async function toggleTried(id) {
+    const spot = spots.find((i) => i._id === id);
+    if (!spot) return;
+    try {
+      const { tried } = await updateSavedRestaurantTried(user._id, id, !spot.tried);
+      setSpots((curr) =>
+        curr.map((i) => {
+          if (i._id === id) return { ...i, tried };
+          else {
+            return i;
+          }
+        })
+      );
+    } catch (error) {
+      setError(error.message);
+    }
   }
 
   async function removeSpot(id) {

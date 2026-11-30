@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import WantToTry from "./WantToTry";
 import Review from "./Review";
 import Navbar from "./Navbar";
@@ -11,19 +11,31 @@ import Settings from "./Settings";
 import { getCurrentUser } from "./auth.js";
 
 function MyApp() {
+  const [currentUrl, setCurrentUrl] = useState(() => new URL(window.location.href));
+
   const [selectedRestaurant, setSelectedRestaurant] = useState(null);
   // Set while the user is writing a review; shows the Review page for that restaurant
   const [reviewingRestaurant, setReviewingRestaurant] = useState(null);
-  const [searchQuery, setSearchQuery] = useState("");
-  
+
+  useEffect(() => {
+    function handlePopState() {
+      setCurrentUrl(new URL(window.location.href));
+      setSelectedRestaurant(null);
+      setReviewingRestaurant(null);
+    }
+
+    window.addEventListener("popstate", handlePopState);
+    return () => window.removeEventListener("popstate", handlePopState);
+  }, []);
 
   function openRestaurant(restaurant) {
     setSelectedRestaurant(restaurant);
   }
 
   function handleHomepageSearch(query) {
-    setSearchQuery(query);
-    window.history.pushState({}, "", "/Browse");
+    const params = new URLSearchParams({ search: query.trim() });
+    window.history.pushState({}, "", `/Browse?${params}`);
+    setCurrentUrl(new URL(window.location.href));
   }
 
   function startReview(restaurant) {
@@ -39,18 +51,20 @@ function MyApp() {
   );
 
   let content;
-  switch (window.location.pathname) {
+  switch (currentUrl.pathname) {
     case "/Browse":
-      content = restaurantPage || (<Browse openRestaurant={openRestaurant} initialSearch={searchQuery} />);
+      content = restaurantPage || (
+        <Browse
+          openRestaurant={openRestaurant}
+          initialSearch={currentUrl.searchParams.get("search")}
+        />
+      );
       break;
     case "/Review":
       content = restaurantPage || <Review restaurant={null} />;
       break;
     case "/WantToTry":
       content = restaurantPage || <WantToTry openRestaurant={openRestaurant} />;
-      break;
-    case "/":
-      content = restaurantPage || (<Homepage openRestaurant={openRestaurant} onSearch={handleHomepageSearch}/>);
       break;
     case "/Login":
       content = <Login />;
@@ -60,6 +74,10 @@ function MyApp() {
       break;
     case "/Settings":
       content = <Settings />;
+    default:
+      content = restaurantPage || (
+        <Homepage openRestaurant={openRestaurant} onSearch={handleHomepageSearch} />
+      );
       break;
   }
 
