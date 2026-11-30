@@ -53,8 +53,29 @@ async function unsaveRestaurant(req, res) {
   res.status(204).end();
 }
 
+async function updateTried(req, res) {
+  const { userId, restaurantId } = req.params;
+  if (userId !== req.user.id) {
+    return res.status(403).json({ error: "You can only change your own saved restaurants" });
+  }
+  const tried = req.body?.tried;
+  if (typeof tried !== "boolean") {
+    return res.status(400).json({ error: "tried must be Boolean" });
+  }
+  const savedRestaurant = await SavedRestaurant.findOneAndUpdate(
+    { userId, restaurantId },
+    { $set: { tried } },
+    {returnDocument: "after"}
+  );
+  if (!savedRestaurant) {
+    return res.status(404).json({error: "Saved restaurant not found"})
+  }
+  res.json({tried: savedRestaurant.tried});
+}
+
 export default {
   getSavedRestaurants,
   saveRestaurant,
   unsaveRestaurant,
+  updateTried,
 };
