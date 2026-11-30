@@ -2,6 +2,7 @@ import Review from "../tables/review.js";
 import ReviewPhoto from "../tables/review-photo.js";
 import Restaurant from "../tables/restaurant.js";
 import User from "../tables/user.js";
+import ReviewReport, { REPORT_REASONS } from "../tables/review-report.js";
 
 async function getReviews(req, res) {
   const { restaurantId, userId } = req.query;
@@ -154,6 +155,45 @@ async function voteReview(req, res) {
   res.json({ votes: review.votes });
 }
 
+// A logged-in user flags a review as spam, rude, etc. The report is saved so the team can look at it later.
+async function reportReview(req, res) {
+  const { reason, details } = req.body;
+  const userId = req.user.id;
+
+  if (!REPORT_REASONS.includes(reason)) {
+    return res.status(400).json({ error: "Pick a reason for the report" });
+  }
+
+  const userExists = await User.exists({ _id: userId });
+  if (!userExists) {
+    return res.status(404).json({ error: "User not found" });
+  }
+
+  const review = await Review.findById(req.params.id);
+  if (!review) {
+    return res.status(404).json({ error: "Review not found" });
+  }
+  if (review.userId.equals(userId)) {
+    return res.status(400).json({ error: "You cannot report your own review" });
+  }
+
+  try {
+    const report = await ReviewReport.create({
+      reviewId: review._id,
+      userId,
+      reason,
+      details,
+    });
+    res.status(201).json(report);
+  } catch (error) {
+    // 11000 = duplicate key, this user already reported this review
+    if (error.code === 11000) {
+      return res.status(409).json({ error: "You already reported this review" });
+    }
+    throw error;
+  }
+}
+
 export default {
   getReviews,
   getReviewById,
@@ -161,4 +201,5 @@ export default {
   updateReview,
   deleteReview,
   voteReview,
+  reportReview,
 };

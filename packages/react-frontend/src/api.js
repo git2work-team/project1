@@ -160,3 +160,11 @@ export function voteReview(reviewId, userId, vote) {
     body: JSON.stringify({ userId, vote }),
   });
 }
+
+// reason is "spam", "rude", "off-topic" or "other". The backend gets the reporter from the login token.
+export function reportReview(reviewId, reason, details) {
+  return request(`/reviews/${reviewId}/report`, {
+    method: "POST",
+    body: JSON.stringify({ reason, details }),
+  });
+}

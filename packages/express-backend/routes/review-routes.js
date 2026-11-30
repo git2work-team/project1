@@ -10,5 +10,6 @@ router.post("/", requireAuth, reviewController.createReview);
 router.patch("/:id", requireAuth, reviewController.updateReview);
 router.delete("/:id", requireAuth, reviewController.deleteReview);
 router.put("/:id/vote", reviewController.voteReview);
+router.post("/:id/report", requireAuth, reviewController.reportReview);
 
 export default router;

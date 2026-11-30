@@ -257,3 +257,47 @@ html {
   border-radius: 2px;
   margin-top: 12px;
 }
+
+/* Report button and form under each review (ReportReview.jsx) */
+.reportReview {
+  margin-top: 8px;
+}
+
+/* main.css styles every button blue. "button" in the selector makes this
+   more specific, so Report looks like a small gray link instead */
+.reportReview button.reportButton {
+  background: none;
+  border: none;
+  padding: 0;
+  color: inherit;
+  opacity: 0.75;
+  font-size: 14px;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.reportForm {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 400px;
+}
+
+.reportForm label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 14px;
+}
+
+.reportFormButtons {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.reportMessage {
+  font-size: 14px;
+  color: inherit;
+  opacity: 0.75;
+}

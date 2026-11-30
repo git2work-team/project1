@@ -1,10 +1,12 @@
 import React, { useState, useEffect } from "react";
 import "./RestaurantPage.css";
-import { RestaurantPhotos, RestaurantActions, RestaurantMenu } from "./RestaurantExtras.jsx";
+import { RestaurantPhotos, RestaurantActions } from "./RestaurantExtras.jsx";
+import RestaurantMenu from "./RestaurantMenu.jsx";
 import { getReviewsByRestaurant, voteReview } from "./api.js";
 import { getCurrentUser } from "./auth.js";
 import OpenNowBadge from "./OpenNowBadge";
 import { deleteReview } from "./api.js";
+import ReportReview from "./ReportReview.jsx";
 function Stars(props) {
   return (
     <span>
@@ -364,6 +366,8 @@ function RestaurantPage(props) {
                   alt="Photo attached to this review"
                 ></img>
               ))}
+              {/* you can delete your own review, and report everyone else's */}
+              {!deleteButton && <ReportReview reviewId={review._id} />}
             </div>
           );
         })}

@@ -63,43 +63,6 @@ export function RestaurantActions(props) {
   );
 }
 
-export function RestaurantMenu(props) {
-  const { restaurantId } = props;
-  const [menu, setMenu] = useState(null);
-
-  useEffect(() => {
-    let active = true;
-    getMenuItems(restaurantId)
-      .then((items) => {
-        if (active) setMenu({ restaurantId, items });
-      })
-      .catch(() => {
-        if (active) setMenu({ restaurantId, error: true });
-      });
-
-    return () => {
-      active = false;
-    };
-  }, [restaurantId]);
-
-  const currentMenu = menu?.restaurantId === restaurantId ? menu : null;
-  const items = currentMenu?.items || [];
-
-  return (
-    <section id="menu" className="rx-menu">
-      <h2>Menu</h2>
-      {!currentMenu && <p role="status">Loading menu...</p>}
-      {currentMenu?.error && <p role="alert">Could not load menu items.</p>}
-      {currentMenu?.items?.length === 0 && <p>No menu items yet.</p>}
-      {items.map((item) => (
-        <div key={item._id} className="rx-menu-row">
-          <span>{item.name}</span>
-          <span>${item.price.toFixed(2)}</span>
-        </div>
-      ))}
-    </section>
-  );
-}
 //create a restaurant gallery
 export function RestaurantPhotos(props) {
   const [photoIndex, setPhotoIndex] = useState(0);
