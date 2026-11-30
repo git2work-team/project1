@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import "./RestaurantPage.css";
-import { RestaurantPhotos, RestaurantActions, RestaurantMenu } from "./RestaurantExtras.jsx";
+import { RestaurantPhotos, RestaurantActions } from "./RestaurantExtras.jsx";
+import RestaurantMenu from "./RestaurantMenu.jsx";
 import { getReviewsByRestaurant, voteReview } from "./api.js";
 import { getCurrentUser } from "./auth.js";
 import OpenNowBadge from "./OpenNowBadge";
@@ -276,7 +277,7 @@ function RestaurantPage(props) {
           <p>{restaurantToOpen.hours}</p>
         </section>
       </div>
-      <RestaurantMenu restaurantId={restaurantToOpen.id} />
+      <RestaurantMenu restaurantId={props.selectedRestaurant._id} />
       <section id="reviews" className="reviews">
         <h2>Reviews</h2>
         <button

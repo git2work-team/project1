@@ -77,6 +77,12 @@ export function getCuisines() {
   return request("/restaurants/cuisines");
 }
 
+// ---------- Menu items (menu-item-routes.js) ----------
+
+export function getMenuItems(restaurantId) {
+  return request(`/restaurant/${restaurantId}/menu-items`);
+}
+
 
 // ---------- Reviews (review-routes.js) ----------
 
