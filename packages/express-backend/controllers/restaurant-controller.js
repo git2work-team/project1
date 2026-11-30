@@ -1,5 +1,9 @@
 import Restaurant from "../tables/restaurant.js";
 
+function escapeRegex(text) {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
 async function createRestaurant(req, res) {
   const restaurant = await Restaurant.create(req.body);
   res.status(201).json(restaurant);
@@ -7,7 +11,8 @@ async function createRestaurant(req, res) {
 
 async function getRestaurants(req, res) {
   try {
-    const { search, cuisine } = req.query;
+    const { cuisine } = req.query;
+    const search = typeof req.query.search === "string" ? escapeRegex(req.query.search.trim()) : "";
     const matchFilter = {};
 
     if (search) {
@@ -22,7 +27,7 @@ async function getRestaurants(req, res) {
 
     if (cuisine) {
       const cuisineArray = typeof cuisine === "string" ? cuisine.split(",").map(c => c.trim()) : cuisine;   
-      const cuisineRegexes = cuisineArray.map(c => new RegExp("^" + c + "$", "i"));
+      const cuisineRegexes = cuisineArray.map(c => new RegExp("^" + escapeRegex(c) + "$", "i"));
       if (matchFilter.$or) {
         matchFilter.$and = [
           { $or: matchFilter.$or },

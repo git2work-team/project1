@@ -2,7 +2,6 @@
 import { API_URL } from "./config";
 import { getToken, logOut } from "./auth";
 
-
 // Sends a request and returns the JSON. Throws the backend's error message if it fails.
 async function request(path, options = {}) {
   const token = getToken();
@@ -73,10 +72,13 @@ export function getRestaurants(filters = {}) {
   return request(path);
 }
 
+export function getMenuItems(restaurantId) {
+  return request(`/restaurant/${restaurantId}/menu-items`);
+}
+
 export function getCuisines() {
   return request("/restaurants/cuisines");
 }
-
 
 // ---------- Reviews (review-routes.js) ----------
 
@@ -102,6 +104,13 @@ export function saveRestaurant(userId, restaurantId) {
   return request(`/users/${userId}/saved-restaurants`, {
     method: "POST",
     body: JSON.stringify({ restaurantId }),
+  });
+}
+
+export function updateSavedRestaurantTried(userId, restaurantId, tried) {
+  return request(`/users/${userId}/saved-restaurants/${restaurantId}`, {
+    method: "PATCH",
+    body: JSON.stringify({ tried }),
   });
 }
 

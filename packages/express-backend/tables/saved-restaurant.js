@@ -13,6 +13,10 @@ const SavedRestaurantSchema = new mongoose.Schema(
       required: true,
       index: true,
     },
+    tried: {
+      type: Boolean,
+      default: false,
+    },
   },
   { timestamps: { createdAt: "savedAt", updatedAt: false } }
 );

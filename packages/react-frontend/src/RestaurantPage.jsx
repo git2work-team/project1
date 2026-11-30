@@ -116,7 +116,7 @@ function summarizeReviews(reviews) {
 function RestaurantPage(props) {
   const [reviews, setReviews] = useState([]);
   const [voting, setVoting] = useState(false);
-  const [, setVoteError] = useState("");
+  const [voteError, setVoteError] = useState("");
   useEffect(() => {
     if (!props.selectedRestaurant._id) {
       return;
@@ -275,9 +275,10 @@ function RestaurantPage(props) {
           <p>{restaurantToOpen.hours}</p>
         </section>
       </div>
-      <RestaurantMenu restaurantId={restaurantToOpen.id} />
+      <RestaurantMenu restaurantId={restaurantToOpen._id} />
       <section id="reviews" className="reviews">
         <h2>Reviews</h2>
+        {voteError && <p role="alert">{voteError}</p>}
         <button
           type="button"
           className="reviewCard"

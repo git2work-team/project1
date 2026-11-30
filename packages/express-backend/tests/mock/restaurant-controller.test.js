@@ -55,6 +55,23 @@ describe("getRestaurants", () => {
     expect(match.$or[0].name.test("Taco Spot")).toBe(true);
     expect(res.json).toHaveBeenCalledWith([]);
   });
+
+  test("treats punctuation in search and cuisine filters as literal text", async () => {
+    jest.spyOn(Restaurant, "aggregate").mockResolvedValue([]);
+    const res = mockRes();
+
+    await restaurantController.getRestaurants(
+      { query: { search: "Lunch (", cuisine: "Café (Bakery)" } },
+      res
+    );
+
+    const pipeline = Restaurant.aggregate.mock.calls[0][0];
+    const [searchFilter, cuisineFilter] = pipeline[0].$match.$and;
+    expect(searchFilter.$or[0].name.test("Lunch (to go)")).toBe(true);
+    expect(cuisineFilter.cuisine.$in[0].test("Café (Bakery)")).toBe(true);
+    expect(cuisineFilter.cuisine.$in[0].test("Café Bakery")).toBe(false);
+    expect(res.json).toHaveBeenCalledWith([]);
+  });
 });
 
 describe("getRestaurantById", () => {
