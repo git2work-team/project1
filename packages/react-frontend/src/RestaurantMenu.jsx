@@ -9,9 +9,9 @@ function formatPrice(price) {
 // The Menu section on the restaurant page. Loads the menu items for this restaurant from the backend.
 // The styles (rx-menu-row) are in RestaurantExtras.css.
 function RestaurantMenu(props) {
-  const [items, setItems] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
+  // forId says which restaurant this answer belongs to. React's lint rules do not allow
+  // setState right at the start of an effect, so "loading" is worked out from forId instead.
+  const [result, setResult] = useState({ forId: null, items: [], error: "" });
 
   useEffect(() => {
     if (!props.restaurantId) {
@@ -19,29 +19,25 @@ function RestaurantMenu(props) {
     }
     // ignore an old answer if the user already opened another restaurant
     let ignore = false;
-    setLoading(true);
-    setError("");
     getMenuItems(props.restaurantId)
       .then((menuItems) => {
         if (!ignore) {
-          setItems(menuItems);
+          setResult({ forId: props.restaurantId, items: menuItems, error: "" });
         }
       })
       .catch(() => {
         if (!ignore) {
-          setItems([]);
-          setError("Could not load the menu.");
-        }
-      })
-      .finally(() => {
-        if (!ignore) {
-          setLoading(false);
+          setResult({ forId: props.restaurantId, items: [], error: "Could not load the menu." });
         }
       });
     return () => {
       ignore = true;
     };
   }, [props.restaurantId]);
+
+  // still loading until the answer for this restaurant comes back
+  const loading = result.forId !== props.restaurantId;
+  const { items, error } = result;
 
   let content;
   if (loading) {
