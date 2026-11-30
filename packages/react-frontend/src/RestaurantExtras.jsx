@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import "./RestaurantExtras.css";
-import { getMenuItems, getSavedRestaurants, saveRestaurant, unsaveRestaurant } from "./api";
+import { getSavedRestaurants, saveRestaurant, unsaveRestaurant } from "./api";
 import { getCurrentUser } from "./auth";
 
 // Write a review / Add photos / Save buttons
