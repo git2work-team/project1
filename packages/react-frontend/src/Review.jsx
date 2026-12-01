@@ -32,7 +32,7 @@ function Review(props) {
       let failedPhotos = 0;
       for (const photo of photos) {
         try {
-          await uploadReviewPhoto(createReview._id, photo);
+          await uploadReviewPhoto(createdReview._id, photo);
         } catch {
           failedPhotos += 1;
         }
