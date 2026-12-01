@@ -32,6 +32,7 @@ function MyApp() {
       setCurrentUrl(new URL(window.location.href));
       setSelectedRestaurant(null);
       setReviewingRestaurant(null);
+      setRestaurantError("");
     }
 
     window.addEventListener("popstate", handlePopState);
@@ -41,7 +42,6 @@ function MyApp() {
   useEffect(() => {
     //checks if we need to fetch anything
     if (!restaurantId || activeRestaurant) return;
-    setRestaurantError("");
     //cancels HTTP request
     const controller = new AbortController();
     //fetch the restaurant from backend
@@ -61,6 +61,7 @@ function MyApp() {
     window.history.pushState({}, "", `/Browse?${params}`);
     setCurrentUrl(new URL(window.location.href));
     setSelectedRestaurant(restaurant);
+    setRestaurantError("");
   }
 
   function handleHomepageSearch(query) {
