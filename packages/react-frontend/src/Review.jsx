@@ -7,6 +7,7 @@ import { createReview, uploadReviewPhoto } from "./api";
 function Review(props) {
   const restaurant = props.restaurant;
   const [error, setError] = useState("");
+  const [photoWarning, setPhotoWarning] = useState("");
 
   if (!restaurant) {
     return (
@@ -28,8 +29,19 @@ function Review(props) {
         ...review,
         restaurantId: restaurant._id,
       });
+      let failedPhotos = 0;
       for (const photo of photos) {
-        await uploadReviewPhoto(createdReview._id, photo);
+        try {
+          await uploadReviewPhoto(createReview._id, photo);
+        } catch {
+          failedPhotos += 1;
+        }
+      }
+      if (failedPhotos > 0) {
+        setPhotoWarning(
+          `Your review was posted. ${failedPhotos} of ${photos.length} photos could not be added.}`
+        );
+        return;
       }
       props.onDone();
     } catch (err) {
@@ -43,7 +55,16 @@ function Review(props) {
       <h1 className="reviewRestaurantName">{restaurant.name}</h1>
       <p className="reviewRestaurantAddress">{restaurant.address}</p>
       {error && <p className="reviewError">{error}</p>}
-      <Form handleSubmit={addReview} />
+      {photoWarning ? (
+        <>
+          <p role="status">{photoWarning}</p>
+          <button type="button" onClick={props.onDone}>
+            Back to restaurant
+          </button>
+        </>
+      ) : (
+        <Form handleSubmit={addReview} />
+      )}
     </div>
   );
 }
