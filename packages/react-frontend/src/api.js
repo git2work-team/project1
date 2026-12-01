@@ -52,6 +52,10 @@ export function googleLogin(idToken) {
 
 // ---------- Restaurants (restaurant-routes.js) ----------
 
+export function getRestaurantById(id, signal) {
+  return request(`/restaurants/${encodeURIComponent(id)}`, { signal });
+}
+
 export function getRestaurants(filters = {}) {
   const queryParams = new URLSearchParams();
 

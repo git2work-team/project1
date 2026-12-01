@@ -8,6 +8,7 @@ import Browse from "./Browse";
 import Login from "./Login";
 import Signup from "./Signup";
 import { getCurrentUser } from "./auth.js";
+import { getRestaurantById } from "./api.js";
 
 function MyApp() {
   const [currentUrl, setCurrentUrl] = useState(() => new URL(window.location.href));
@@ -15,6 +16,16 @@ function MyApp() {
   const [selectedRestaurant, setSelectedRestaurant] = useState(null);
   // Set while the user is writing a review; shows the Review page for that restaurant
   const [reviewingRestaurant, setReviewingRestaurant] = useState(null);
+
+  const restaurantId = currentUrl.searchParams.get("restaurant");
+
+  const [restaurantError, setRestaurantError] = useState("");
+
+  let activeRestaurant = null;
+
+  if (selectedRestaurant && selectedRestaurant._id === restaurantId) {
+    activeRestaurant = selectedRestaurant;
+  }
 
   useEffect(() => {
     function handlePopState() {
@@ -27,7 +38,28 @@ function MyApp() {
     return () => window.removeEventListener("popstate", handlePopState);
   }, []);
 
+  useEffect(() => {
+    //checks if we need to fetch anything
+    if (!restaurantId || activeRestaurant) return;
+    setRestaurantError("");
+    //cancels HTTP request
+    const controller = new AbortController();
+    //fetch the restaurant from backend
+    getRestaurantById(restaurantId, controller.signal)
+      .then((restaurant) => {
+        if (!controller.signal.aborted) setSelectedRestaurant(restaurant);
+      })
+      .catch((error) => {
+        if (!controller.signal.aborted) setRestaurantError(error.message);
+      });
+    //cancel the old request
+    return () => controller.abort();
+  }, [restaurantId, activeRestaurant]);
+
   function openRestaurant(restaurant) {
+    const params = new URLSearchParams({ restaurant: restaurant._id });
+    window.history.pushState({}, "", `/Browse?${params}`);
+    setCurrentUrl(new URL(window.location.href));
     setSelectedRestaurant(restaurant);
   }
 
@@ -45,9 +77,14 @@ function MyApp() {
     setReviewingRestaurant(restaurant);
   }
 
-  const restaurantPage = selectedRestaurant && (
-    <RestaurantPage selectedRestaurant={selectedRestaurant} onReview={startReview} />
-  );
+  let restaurantPage = null;
+  if (activeRestaurant) {
+    restaurantPage = (
+      <RestaurantPage selectedRestaurant={activeRestaurant} onReview={startReview} />
+    );
+  } else if (restaurantId) {
+    restaurantPage = <p>{restaurantError || "Loading restaurant..."}</p>;
+  }
 
   let content;
   switch (currentUrl.pathname) {
