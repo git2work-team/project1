@@ -7,6 +7,7 @@ import RestaurantPage from "./RestaurantPage.jsx";
 import Browse from "./Browse";
 import Login from "./Login";
 import Signup from "./Signup";
+import Settings from "./Settings";
 import { getCurrentUser } from "./auth.js";
 import { getRestaurantById } from "./api.js";
 
@@ -109,6 +110,8 @@ function MyApp() {
     case "/Signup":
       content = <Signup />;
       break;
+    case "/Settings":
+      content = <Settings />;
     default:
       content = restaurantPage || (
         <Homepage openRestaurant={openRestaurant} onSearch={handleHomepageSearch} />
