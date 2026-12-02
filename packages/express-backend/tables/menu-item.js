@@ -22,6 +22,10 @@ const MenuItemSchema = new mongoose.Schema(
       required: true,
       min: [0, "Price cannot be negative"],
     },
+    restrictions: {
+      type: [String],
+      default: [],
+    },
   },
   { timestamps: true }
 );
