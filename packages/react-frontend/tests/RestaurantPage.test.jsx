@@ -1,5 +1,5 @@
 import React from "react";
-import { jest, test, expect, afterEach, beforeEach } from "@jest/globals";
+import { jest, test, expect, afterEach } from "@jest/globals";
 import { render, screen, fireEvent } from "@testing-library/react";
 import { logOut, saveCurrentUser } from "../src/auth";
 
