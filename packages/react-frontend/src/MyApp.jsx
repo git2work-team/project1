@@ -112,6 +112,7 @@ function MyApp() {
       break;
     case "/Settings":
       content = <Settings />;
+      break;
     default:
       content = restaurantPage || (
         <Homepage openRestaurant={openRestaurant} onSearch={handleHomepageSearch} />
