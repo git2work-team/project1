@@ -51,19 +51,22 @@ function Navbar() {
             aria-expanded={isOpen}
             onClick={() => setIsOpen((current) => !current)}
           >
-            {/* Draw the profile icon. */}
-            <svg
-              width="28"
-              height="28"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.8"
-              aria-hidden="true"
-            >
-              <circle cx="12" cy="6" r="4" />
-              <path d="M4 21v-2a8 8 0 0 1 16 0v2" />
-            </svg>
+            {user && user.profileImageUrl ? (
+              <img className="profile-photo" src={user.profileImageUrl} alt="" />
+            ) : (
+              <svg
+                width="28"
+                height="28"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                aria-hidden="true"
+              >
+                <circle cx="12" cy="6" r="4" />
+                <path d="M4 21v-2a8 8 0 0 1 16 0v2" />
+              </svg>
+            )}
           </button>
 
           {/* Only display the panel while open. */}

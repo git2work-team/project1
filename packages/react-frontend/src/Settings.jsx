@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo } from "react";
 import { getCurrentUser, updateCurrentUser } from "./auth";
-import { getUserById, updateUser } from "./api";
+import { getUserById, updateUser, uploadProfilePhoto } from "./api";
 import "./Settings.css";
 
 const MAX_BIO_LENGTH = 500;
@@ -37,12 +37,12 @@ function userToForm(saved) {
   };
 }
 
-// Account settings page. Loads the saved profile and saves changes to the backend.
-// The photo picker only shows a preview for now, uploading it is added later.
 function Settings() {
   const user = getCurrentUser();
   const [form, setForm] = useState({ fullName: "", bio: "", allergies: "", dislikedFoods: "" });
+  const [savedPhotoUrl, setSavedPhotoUrl] = useState(null);
   const [photo, setPhoto] = useState(null);
+  const [removePhoto, setRemovePhoto] = useState(false);
   const [isLoading, setIsLoading] = useState(Boolean(user));
   const [loadError, setLoadError] = useState("");
   const [isSaving, setIsSaving] = useState(false);
@@ -77,6 +77,7 @@ function Settings() {
       .then((saved) => {
         if (!isCancelled) {
           setForm(userToForm(saved));
+          setSavedPhotoUrl(saved.profileImageUrl || null);
           setIsLoading(false);
         }
       })
@@ -142,15 +143,49 @@ function Settings() {
     setIsSaving(true);
     setMessage(null);
     // email is not sent, so it can't be changed from this page
-    updateUser(user._id, { fullName, bio: form.bio, allergies, dislikedFoods })
+    const fields = { fullName, bio: form.bio, allergies, dislikedFoods };
+
+    // Upload a new photo first. If that fails nothing is saved, so the profile never half saves.
+    const photoStep = photo
+      ? uploadProfilePhoto(user._id, photo).then((url) => {
+          fields.profileImageUrl = url;
+        })
+      : Promise.resolve();
+    if (!photo && removePhoto) {
+      fields.profileImageUrl = null;
+    }
+
+    photoStep
+      .then(() => updateUser(user._id, fields))
       .then((saved) => {
         setForm(userToForm(saved));
-        updateCurrentUser({ fullName: saved.fullName });
+        setSavedPhotoUrl(saved.profileImageUrl || null);
+        setPhoto(null);
+        setRemovePhoto(false);
+        updateCurrentUser({
+          fullName: saved.fullName,
+          profileImageUrl: saved.profileImageUrl || null,
+        });
         setMessage({ type: "success", text: "Saved" });
       })
       .catch((error) => setMessage({ type: "error", text: error.message }))
       .finally(() => setIsSaving(false));
   }
+
+  function handlePhotoPick(event) {
+    setPhoto(event.target.files[0] || null);
+    setRemovePhoto(false);
+    setMessage(null);
+  }
+
+  function handleRemovePhoto() {
+    setPhoto(null);
+    setRemovePhoto(true);
+    setMessage(null);
+  }
+
+  // new pick first, then the saved photo (unless it is being removed)
+  const shownPhoto = previewUrl || (removePhoto ? null : savedPhotoUrl);
 
   return (
     <div className="settings-page">
@@ -159,8 +194,8 @@ function Settings() {
 
         <div className="settings-photo-row">
           <div className="settings-avatar">
-            {previewUrl ? (
-              <img src={previewUrl} alt="Profile preview" />
+            {shownPhoto ? (
+              <img src={shownPhoto} alt="Profile" />
             ) : (
               <svg
                 viewBox="0 0 24 24"
@@ -180,9 +215,14 @@ function Settings() {
               id="photo"
               type="file"
               accept="image/jpeg,image/png,image/webp"
-              onChange={(event) => setPhoto(event.target.files[0] || null)}
+              onChange={handlePhotoPick}
             />
             <p className="settings-hint">JPG, PNG or WebP</p>
+            {shownPhoto && (
+              <button type="button" className="settings-remove-photo" onClick={handleRemovePhoto}>
+                Remove photo
+              </button>
+            )}
           </div>
         </div>
 
