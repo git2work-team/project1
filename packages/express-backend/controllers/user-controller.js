@@ -2,6 +2,7 @@ import bcrypt from "bcryptjs";
 import User from "../tables/user.js";
 import jwt from "jsonwebtoken";
 import googleAuth from "../google-auth.js";
+import cloudinary from "../cloudinary.js";
 
 const SALT_ROUNDS = 10;
 const MIN_PASSWORD_LENGTH = 8;
@@ -45,6 +46,19 @@ function getOwnPublicId(url, userId) {
     return null;
   }
   return publicId;
+}
+
+// Deletes a photo from Cloudinary. A failure is only logged, because the user's save or
+// account deletion has already worked and shouldn't fail over a leftover file.
+async function deleteCloudinaryImage(publicId) {
+  if (!publicId) {
+    return;
+  }
+  try {
+    await cloudinary.uploader.destroy(publicId);
+  } catch (error) {
+    console.log("Could not delete old profile photo:", error.message);
+  }
 }
 
 async function createUser(req, res) {
@@ -206,10 +220,17 @@ async function updateUser(req, res) {
     }
   }
 
+  // Only look up the current photo if this request changes it, so it can be deleted afterwards
+  let oldPublicId = null;
+  if (updates.profileImagePublicId !== undefined) {
+    const current = await User.findById(req.params.id);
+    oldPublicId = current ? current.profileImagePublicId : null;
+  }
+
   let user;
   try {
     user = await User.findByIdAndUpdate(req.params.id, updates, {
-      new: true,
+      returnDocument: "after",
       runValidators: true,
     });
   } catch (error) {
@@ -224,7 +245,36 @@ async function updateUser(req, res) {
   if (!user) {
     return res.status(404).json({ error: "User not found" });
   }
+  // The new photo is saved, so the old one (if it was replaced or removed) is no longer needed
+  if (oldPublicId && oldPublicId !== user.profileImagePublicId) {
+    await deleteCloudinaryImage(oldPublicId);
+  }
   res.json(user);
+}
+
+// Gives the browser a signed upload for this user's own profile photo folder. The folder is
+// part of the signature, so Cloudinary rejects an upload to any other folder.
+async function signProfilePhoto(req, res) {
+  if (req.params.id !== req.user.id) {
+    return res.status(403).json({ error: "You can only access your own account" });
+  }
+
+  const { api_key, api_secret, cloud_name } = cloudinary.config();
+  const timestamp = Math.round(Date.now() / 1000);
+  const params = {
+    timestamp,
+    folder: `profile-photos/${req.user.id}`,
+    allowed_formats: "jpg,png,webp",
+  };
+  const signature = cloudinary.utils.api_sign_request(params, api_secret);
+  res.json({
+    signature,
+    timestamp,
+    folder: params.folder,
+    allowed_formats: params.allowed_formats,
+    api_key,
+    cloud_name,
+  });
 }
 
 async function deleteUser(req, res) {
@@ -236,6 +286,7 @@ async function deleteUser(req, res) {
   if (!user) {
     return res.status(404).json({ error: "User not found" });
   }
+  await deleteCloudinaryImage(user.profileImagePublicId);
   res.status(204).end();
 }
 
@@ -245,5 +296,6 @@ export default {
   googleLogin,
   getUserById,
   updateUser,
+  signProfilePhoto,
   deleteUser,
 };
