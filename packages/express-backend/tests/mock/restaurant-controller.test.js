@@ -68,8 +68,8 @@ describe("getRestaurants", () => {
     const pipeline = Restaurant.aggregate.mock.calls[0][0];
     const [searchFilter, cuisineFilter] = pipeline[0].$match.$and;
     expect(searchFilter.$or[0].name.test("Lunch (to go)")).toBe(true);
-    expect(cuisineFilter.cuisine.$in[0].test("Café (Bakery)")).toBe(true);
-    expect(cuisineFilter.cuisine.$in[0].test("Café Bakery")).toBe(false);
+    expect(cuisineFilter.cuisineLabel.$in[0].test("Café (Bakery)")).toBe(true);
+    expect(cuisineFilter.cuisineLabel.$in[0].test("Café Bakery")).toBe(false);
     expect(res.json).toHaveBeenCalledWith([]);
   });
 });
@@ -168,8 +168,8 @@ describe("getRestaurants - Search and Filters", () => {
     const pipeline = Restaurant.aggregate.mock.calls[0][0];
     const matchStage = pipeline[0].$match;
 
-    expect(matchStage.cuisine).toBeDefined();
-    expect(matchStage.cuisine.$in).toBeDefined();
+    expect(matchStage.cuisineLabel).toBeDefined();
+    expect(matchStage.cuisineLabel.$in).toBeDefined();
     expect(res.json).toHaveBeenCalledWith(restaurants);
   });
 
@@ -196,8 +196,8 @@ describe("getRestaurants - Search and Filters", () => {
 
     await restaurantController.getCuisines({}, res);
 
-    expect(Restaurant.distinct).toHaveBeenCalledWith("cuisine", {
-      cuisine: { $nin: [null, ""] },
+    expect(Restaurant.distinct).toHaveBeenCalledWith("cuisineLabel", {
+      cuisineLabel: { $nin: [null, ""] },
     });
     
     expect(res.json).toHaveBeenCalled();

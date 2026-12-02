@@ -1,7 +1,7 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef} from "react";
 import { getRestaurants, getCuisines } from "./api.js";
 import RestaurantCard from "./RestaurantCard";
-
+import "./Browse.css";
 function Browse(props) {
   const [searchTerm, setSearchTerm] = useState(props.initialSearch || "");
   const [selectedCuisines, setSelectedCuisines] = useState([]);
@@ -10,6 +10,20 @@ function Browse(props) {
   const [cuisinesFailed, setCuisinesFailed] = useState(false);
   const [sortBy, setSortBy] = useState("");
   const [cuisinesList, setCuisinesList] = useState([]);
+  const [isCuisineOpen, setIsCuisineOpen] = useState(false);
+
+  const dropdownRef = useRef(null);
+  
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if(dropdownRef.current && !dropdownRef.current.contains(event.target)) {
+        setIsCuisineOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+
+  }, []);
 
   useEffect(() => {
     getCuisines()
@@ -41,6 +55,14 @@ function Browse(props) {
     };
   }, [searchTerm, selectedCuisines]);
 
+
+  const formatCuisineLabel = (str) => {
+    if (!str) return "";
+    return str
+      .replace(/_/g, " ")
+      .replace(/\b\w/g, (char) => char.toUpperCase());
+  };
+
   const handleCuisineToggle = (cuisine) => {
     setLoadStatus("loading");
     if (selectedCuisines.includes(cuisine)) {
@@ -71,17 +93,10 @@ function Browse(props) {
   });
 
   return (
-    <div style={{ padding: "20px", maxWidth: "1200px", margin: "0 auto" }}>
-      <h1 style={{ marginBottom: "20px", color: "#000000" }}>Browse Restaurants</h1>
+    <div className = "browse-container">
+      <h1 className="browse-title">Browse Restaurants</h1>
 
-      <div
-        style={{
-          display: "flex",
-          flexDirection: "column",
-          gap: "12px",
-          marginBottom: "24px",
-        }}
-      >
+      <div className="browse-controls-wrapper">
         <input
           type="text"
           placeholder="Search by name, address, description..."
@@ -90,55 +105,93 @@ function Browse(props) {
             setLoadStatus("loading");
             setSearchTerm(e.target.value);
           }}
-          style={{
-            width: "100%",
-            padding: "10px 14px",
-            borderRadius: "8px",
-            border: "1px solid #ccc",
-          }}
+          className="browse-search-input"
         />
 
-        <div style={{ display: "flex", gap: "8px", flexWrap: "wrap", alignItems: "center" }}>
-          <span style={{ fontWeight: "600", fontSize: "14px", marginRight: "4px" }}>Cuisines:</span>
-          {cuisinesFailed && <span role="alert">Could not load cuisine filters.</span>}
-          {Array.isArray(cuisinesList) &&
-            cuisinesList
-              .filter((cuisine) => typeof cuisine === "string" && cuisine.trim() !== "")
-              .map((cuisine) => {
-                const isSelected = selectedCuisines.includes(cuisine);
-                return (
-                  <button
-                    key={cuisine}
-                    onClick={() => handleCuisineToggle(cuisine)}
-                    style={{
-                      padding: "6px 12px",
-                      borderRadius: "20px",
-                      border: "1px solid #ccc",
-                      background: isSelected ? "#287632" : "#f5f5f5",
-                      color: isSelected ? "#fff" : "#333",
-                      cursor: "pointer",
-                      fontSize: "13px",
-                      fontWeight: isSelected ? "600" : "400",
-                      transition: "all 0.2s ease",
-                    }}
-                  >
-                    {cuisine} {isSelected}
-                  </button>
-                );
-              })}
-        </div>
+        <div className="browse-filter-row">
+          
+          <div ref={dropdownRef} className="cuisine-dropdown-container">
+            <button
+              type="button"
+              onClick={() => setIsCuisineOpen(!isCuisineOpen)}
+              style={{
+                width: "100%",
+                padding: "10px 14px",
+                borderRadius: "8px",
+                border: "1px solid #ccc",
+                background: "#fff",
+                color: "#333",
+                textAlign: "left",
+                cursor: "pointer",
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+                fontSize: "14px",
+                fontWeight: "normal",
+              }}
+            >
+              <span>
+                {selectedCuisines.length > 0
+                  ? `Cuisines (${selectedCuisines.length})`
+                  : "Cuisines"}
+              </span>
+              <span style={{ fontSize: "11px" }}>{isCuisineOpen ? "▲" : "▼"}</span>
+            </button>
 
-        <div style={{ display: "flex", gap: "10px", flexWrap: "wrap", marginTop: "8px" }}>
+            {isCuisineOpen && (
+              <div
+                style={{
+                  position: "absolute",
+                  top: "calc(100% + 6px)",
+                  left: 0,
+                  width: "320px",
+                  maxWidth: "90vw",
+                  maxHeight: "260px",
+                  overflowY: "auto",
+                  background: "#fff",
+                  border: "1px solid #ccc",
+                  borderRadius: "8px",
+                  padding: "12px",
+                  zIndex: 100,
+                  display: "flex",
+                  flexWrap: "wrap",
+                  gap: "8px",
+                }}
+              >
+                {cuisinesFailed && <span role="alert">Could not load cuisine filters.</span>}
+                {Array.isArray(cuisinesList) &&
+                  cuisinesList
+                    .filter((cuisine) => typeof cuisine === "string" && cuisine.trim() !== "")
+                    .map((cuisine) => {
+                      const isSelected = selectedCuisines.includes(cuisine);
+                      return (
+                        <button
+                          key={cuisine}
+                          type="button"
+                          onClick={() => handleCuisineToggle(cuisine)}
+                          style={{
+                            padding: "6px 12px",
+                            borderRadius: "20px",
+                            border: "1px solid #ccc",
+                            background: isSelected ? "#287632" : "#f5f5f5",
+                            color: isSelected ? "#fff" : "#333",
+                            cursor: "pointer",
+                            fontSize: "13px",
+                            fontWeight: isSelected ? "600" : "400",
+                          }}
+                        >
+                          {formatCuisineLabel(cuisine)} {isSelected && "✓"}
+                        </button>
+                      );
+                    })}
+              </div>
+            )}
+          </div>
+
           <select
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value)}
-            style={{
-              flex: "1",
-              minWidth: "150px",
-              padding: "10px 14px",
-              borderRadius: "8px",
-              border: "1px solid #ccc",
-            }}
+            className="browse-sort-select"
           >
             <option value="">Sort By: Default</option>
             <option value="highestRated">Highest Rated ★</option>
@@ -147,29 +200,16 @@ function Browse(props) {
           </select>
 
           <button
+            type="button"
             onClick={handleClearFilters}
-            style={{
-              padding: "10px 16px",
-              borderRadius: "8px",
-              border: "1px solid #ccc",
-              background: "#e0e0e0",
-              color: "#333",
-              cursor: "pointer",
-              fontWeight: "500",
-            }}
+            className="clear-filters-btn"
           >
             Clear Filters
           </button>
         </div>
       </div>
 
-      <div
-        style={{
-          display: "grid",
-          gridTemplateColumns: "repeat(2, 1fr)",
-          gap: "20px",
-        }}
-      >
+      <div className="restaurants-grid">
         {loadStatus === "loading" && <p role="status">Loading restaurants...</p>}
         {loadStatus === "error" && (
           <p role="alert">Could not load restaurants. Try refreshing the page.</p>
