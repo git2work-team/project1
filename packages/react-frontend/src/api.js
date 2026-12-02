@@ -177,3 +177,11 @@ export function reportReview(reviewId, reason, details) {
     body: JSON.stringify({ reason, details }),
   });
 }
+
+
+export function createMenuItem(restaurantId, itemData) {
+  return request(`/restaurants/${restaurantId}/menu-items`, {
+    method: "POST",
+    body: JSON.stringify(itemData),
+  });
+}
