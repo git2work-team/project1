@@ -43,6 +43,26 @@ export function updateUser(id, fields) {
   return request(`/users/${id}`, { method: "PATCH", body: JSON.stringify(fields) });
 }
 
+export async function uploadProfilePhoto(userId, file) {
+  const upload = await request(`/users/${userId}/photo-sign`, { method: "POST" });
+  const body = new FormData();
+  body.append("file", file);
+  body.append("api_key", upload.api_key);
+  body.append("timestamp", upload.timestamp);
+  body.append("signature", upload.signature);
+  body.append("folder", upload.folder);
+  body.append("allowed_formats", upload.allowed_formats);
+  const response = await fetch(
+    `https://api.cloudinary.com/v1_1/${upload.cloud_name}/image/upload`,
+    { method: "POST", body }
+  );
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    throw new Error(result.error?.message || "Photo upload failed");
+  }
+  return result.secure_url;
+}
+
 export function createUser(user) {
   return request("/users", { method: "POST", body: JSON.stringify(user) });
 }
