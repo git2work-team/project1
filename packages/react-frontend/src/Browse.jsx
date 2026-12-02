@@ -204,7 +204,7 @@ function Browse(props) {
             onClick={handleClearFilters}
             className="clear-filters-btn"
           >
-            Clear Filters
+            <span className="btn-text">Clear Filters</span>
           </button>
         </div>
       </div>

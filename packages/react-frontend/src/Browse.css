@@ -28,6 +28,7 @@
   gap: 10px;
   flex-wrap: wrap;
   margin-top: 4px;
+  align-items: center;
 }
 
 .cuisine-dropdown-container {
@@ -105,7 +106,8 @@ making a className for this one changes it
 }
 
 .clear-filters-btn {
-  padding: 10px 16px;
+  height: 35px;
+  padding: 0 12px;
   border-radius: 8px;
   border: 1px solid #ccc;
   background: #e0e0e0;
@@ -113,8 +115,15 @@ making a className for this one changes it
   cursor: pointer;
   font-weight: 500;
   font-size: 14px;
+  font-family: inherit;
+  display: flex;
 }
 
+.btn-text {
+  position: relative;
+  top: -2px; 
+  font-weight: normal;
+}
 .restaurants-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
