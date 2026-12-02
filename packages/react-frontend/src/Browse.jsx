@@ -182,7 +182,9 @@ function Browse(props) {
             <RestaurantCard
               key={restaurant._id}
               restaurant={restaurant}
-              onClick={() => props.openRestaurant(restaurant)}
+              onClick={(googlePhoto) =>
+                props.openRestaurant({ ...restaurant, googlePhoto })
+}
             />
           ))}
       </div>

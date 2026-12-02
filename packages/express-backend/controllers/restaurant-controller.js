@@ -75,8 +75,25 @@ async function getRestaurants(req, res) {
             : 0,
         },
       },
-      { $project: { reviewsList: 0 } },
-      { $sort: { isPrefixMatch: 1, name: 1 } },
+{
+  $lookup: {
+    from: "reviewphotos",
+    localField: "reviewsList._id",
+    foreignField: "reviewId",
+    pipeline: [
+      { $sort: { uploadedAt: 1, _id: 1 } },
+      { $limit: 1 },
+      { $project: { imageUrl: 1 } },
+    ],
+    as: "cardReviewPhotos",
+  },
+},
+{
+  $addFields: {
+    reviewPhotoUrl: { $arrayElemAt: ["$cardReviewPhotos.imageUrl", 0] },
+  },
+},
+{ $project: { reviewsList: 0, cardReviewPhotos: 0 } },      { $sort: { isPrefixMatch: 1, name: 1 } },
     ]);
 
     res.json(restaurants);

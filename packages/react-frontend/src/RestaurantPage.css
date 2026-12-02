@@ -301,3 +301,24 @@ html {
   color: inherit;
   opacity: 0.75;
 }
+.google-restaurant-photo {
+  margin: 24px 0;
+}
+
+.google-restaurant-photo img {
+  display: block;
+  width: 100%;
+  max-width: 650px;
+  height: auto;
+  border-radius: 8px;
+}
+
+.google-photo-credit {
+  margin-top: 8px;
+  font-size: 14px;
+}
+
+.google-photo-credit a {
+  color: #facc15;
+  text-decoration: underline;
+}

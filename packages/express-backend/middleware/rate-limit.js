@@ -11,9 +11,19 @@ export const authLimiter = rateLimit({
   message: { error: "Too many attempts, try again later" },
 });
 
-// looser limit for every other route
+// Limit normal API requests separately from Google photo requests.
 export const generalLimiter = rateLimit({
   windowMs: FIFTEEN_MINUTES,
   limit: 200,
+  skip: (req) =>
+    req.method === "GET" &&
+    /^\/restaurants\/[^/]+\/google-photo\/?$/.test(req.path),
   message: { error: "Too many requests, try again later" },
+});
+
+// Limit photo requests without blocking the rest of the app.
+export const photoLimiter = rateLimit({
+  windowMs: FIFTEEN_MINUTES,
+  limit: 151,
+  message: { error: "Too many photo requests, try again later" },
 });

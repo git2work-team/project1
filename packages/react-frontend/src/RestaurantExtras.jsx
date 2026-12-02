@@ -66,8 +66,20 @@ export function RestaurantActions(props) {
 //create a restaurant gallery
 export function RestaurantPhotos(props) {
   const [photoIndex, setPhotoIndex] = useState(0);
-  const photos = props.photos || [];
-  const mainPhoto = photos[0];
+  const reviewPhotos = props.photos || [];
+
+  const photos = props.googlePhoto?.imageUrl
+    ? [
+      {
+        _id: "google-photo",
+        imageUrl: props.googlePhoto.imageUrl,
+        isGooglePhoto: true,
+        authorAttributions: props.googlePhoto.authorAttributions || [],
+        googleMapsUri: props.googlePhoto.googleMapsUri,
+      },
+      ...reviewPhotos,
+    ]
+  : reviewPhotos;  const mainPhoto = photos[0];
   const [galleryOpen, setGalleryOpen] = useState(false);
   function nextPhoto() {
     setPhotoIndex((current) => (current + 1) % photos.length);
@@ -142,8 +154,36 @@ export function RestaurantPhotos(props) {
           </button>
           <div className="rx-gallery-grid">
             {photos.map((photo) => (
-              <img key={photo._id} src={photo.imageUrl} alt="Restaurant review photo" />
-            ))}
+  <div key={photo._id}>
+    <img
+      src={photo.imageUrl}
+      alt={photo.isGooglePhoto ? "Google restaurant photo" : "Restaurant review photo"}
+    />
+
+    {photo.isGooglePhoto && (
+      <div className="google-photo-credit">
+        {photo.authorAttributions.map((author, index) => (
+          <p key={author.uri || index}>
+            Photo by{" "}
+            {author.uri ? (
+              <a href={author.uri} target="_blank" rel="noreferrer">
+                {author.displayName}
+              </a>
+            ) : (
+              author.displayName
+            )}
+          </p>
+        ))}
+
+        {photo.googleMapsUri && (
+          <a href={photo.googleMapsUri} target="_blank" rel="noreferrer">
+            View the original photo on Google Maps
+          </a>
+        )}
+      </div>
+    )}
+  </div>
+))}
           </div>
         </div>
       )}

@@ -216,7 +216,10 @@ function RestaurantPage(props) {
           ))}
         </div>
       </div>
-      <RestaurantPhotos photos={restaurantPhotos} />
+      <RestaurantPhotos
+        photos={restaurantPhotos}
+        googlePhoto={restaurantToOpen.googlePhoto}
+      />
       <RestaurantActions
         restaurantId={props.selectedRestaurant._id}
         onReview={() => props.onReview(props.selectedRestaurant)}
