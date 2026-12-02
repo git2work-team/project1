@@ -21,7 +21,7 @@ async function getRestaurants(req, res) {
         { name: searchRegex },
         { address: searchRegex },
         { description: searchRegex },
-        { cuisine: searchRegex },
+        { cuisineLabel: searchRegex },
       ];
     }
 
@@ -31,11 +31,11 @@ async function getRestaurants(req, res) {
       if (matchFilter.$or) {
         matchFilter.$and = [
           { $or: matchFilter.$or },
-          { cuisine: { $in: cuisineRegexes } }
+          { cuisineLabel: { $in: cuisineRegexes } }
         ];
         delete matchFilter.$or;
       } else {
-        matchFilter.cuisine = { $in: cuisineRegexes };
+        matchFilter.cuisineLabel = { $in: cuisineRegexes };
       }
     }
 
@@ -87,8 +87,8 @@ async function getRestaurants(req, res) {
 
 async function getCuisines(req, res) {
   try {
-    const cuisines = await Restaurant.distinct("cuisine", { 
-      cuisine: { $nin: [null, ""] } 
+    const cuisines = await Restaurant.distinct("cuisineLabel", { 
+      cuisineLabel: { $nin: [null, ""] } 
     });
 
     const validCuisines = cuisines
