@@ -44,6 +44,7 @@ function RestaurantCard({ restaurant, onClick }) {
     address,
     rating = 4.5,
     cuisine,
+    cuisineLabel,
     openingHours,
   } = restaurant;
 
@@ -71,8 +72,8 @@ function RestaurantCard({ restaurant, onClick }) {
       <div className="card-info">
         <div className="card-header">
           <h3 className="restaurant-name">{name}</h3>
-          {cuisine && (
-            <span className="cuisine-badge">{cuisine}</span>
+          {(cuisineLabel || cuisine) && (
+            <span className="cuisine-badge">{cuisineLabel || cuisine}</span>
           )}
         </div>
 
