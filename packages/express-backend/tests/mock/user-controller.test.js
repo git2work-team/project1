@@ -201,7 +201,7 @@ describe("updateUser", () => {
     expect(User.findByIdAndUpdate).toHaveBeenCalledWith(
       "1",
       { fullName: "B", email: "b@b.com" },
-      { new: true, runValidators: true }
+      { returnDocument: "after", runValidators: true }
     );
     expect(res.json).toHaveBeenCalledWith({ _id: "1", fullName: "B" });
   });
@@ -215,7 +215,7 @@ describe("updateUser", () => {
     expect(User.findByIdAndUpdate).toHaveBeenCalledWith(
       "1",
       { bio: "Hi" },
-      { new: true, runValidators: true }
+      { returnDocument: "after", runValidators: true }
     );
   });
 
@@ -232,7 +232,7 @@ describe("updateUser", () => {
     expect(User.findByIdAndUpdate).toHaveBeenCalledWith(
       "1",
       { allergies: ["peanuts"], dislikedFoods: ["pork"] },
-      { new: true, runValidators: true }
+      { returnDocument: "after", runValidators: true }
     );
   });
 
@@ -274,6 +274,7 @@ describe("updateUser", () => {
     });
 
     test("saves a photo from the user's own folder and works out the id from the URL", async () => {
+      jest.spyOn(User, "findById").mockResolvedValue({ profileImagePublicId: null });
       jest.spyOn(User, "findByIdAndUpdate").mockResolvedValue({ _id: "1" });
       const url = "https://res.cloudinary.com/mycloud/image/upload/v123/profile-photos/1/me.jpg";
       const req = {
@@ -288,7 +289,7 @@ describe("updateUser", () => {
       expect(User.findByIdAndUpdate).toHaveBeenCalledWith(
         "1",
         { profileImageUrl: url, profileImagePublicId: "profile-photos/1/me" },
-        { new: true, runValidators: true }
+        { returnDocument: "after", runValidators: true }
       );
     });
 
@@ -348,6 +349,7 @@ describe("updateUser", () => {
     });
 
     test("null removes the photo and its id", async () => {
+      jest.spyOn(User, "findById").mockResolvedValue({ profileImagePublicId: null });
       jest.spyOn(User, "findByIdAndUpdate").mockResolvedValue({ _id: "1" });
       const req = { params: { id: "1" }, user: { id: "1" }, body: { profileImageUrl: null } };
 
@@ -356,7 +358,7 @@ describe("updateUser", () => {
       expect(User.findByIdAndUpdate).toHaveBeenCalledWith(
         "1",
         { profileImageUrl: null, profileImagePublicId: null },
-        { new: true, runValidators: true }
+        { returnDocument: "after", runValidators: true }
       );
     });
   });
