@@ -66,8 +66,10 @@ export function RestaurantActions(props) {
 //create a restaurant gallery
 export function RestaurantPhotos(props) {
   const [photoIndex, setPhotoIndex] = useState(0);
-  const photos = props.photos || [];
-  const mainPhoto = photos[0];
+  const reviewPhotos = props.photos || [];
+
+    const photos = props.photos || [];
+    const mainPhoto = photos[0];
   const [galleryOpen, setGalleryOpen] = useState(false);
   function nextPhoto() {
     setPhotoIndex((current) => (current + 1) % photos.length);
@@ -142,8 +144,12 @@ export function RestaurantPhotos(props) {
           </button>
           <div className="rx-gallery-grid">
             {photos.map((photo) => (
-              <img key={photo._id} src={photo.imageUrl} alt="Restaurant review photo" />
-            ))}
+  <img
+    key={photo._id}
+    src={photo.imageUrl}
+    alt="Restaurant review photo"
+  />
+))}
           </div>
         </div>
       )}
