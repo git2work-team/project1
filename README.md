@@ -10,6 +10,10 @@ SLOFoods is a web app for Cal Poly students to find restaurants on and off campu
 - Frontend: https://slofoods-frontend-c6h7bnaccbe8g4hx.belgiumcentral-01.azurewebsites.net
 - Backend API: https://slofoods-d4gbfph3eaczcegh.belgiumcentral-01.azurewebsites.net
 
+## Getting Started (for testers)
+
+To try the app, open the frontend link above in any browser. Nothing needs to be installed. Click **Sign up** to make an account with an email and password (the Google button does not work on the live site yet). Then you can browse and search restaurants, open a restaurant page, write a review with photos, report a review and save places to your Want-to-Try list. The site is on a free Azure plan, so the first load can take up to a minute. If you find a bug, please open an issue at https://github.com/git2work-team/project1/issues with the steps to reproduce it.
+
 ## CI/CD
 
 - **CI Testing** (`.github/workflows/ci-testing.yml`) runs on every push to `main`. It installs dependencies with `npm ci`, lints the backend and frontend, builds the frontend, and runs the backend tests.
