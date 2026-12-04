@@ -39,7 +39,7 @@ function Review(props) {
       }
       if (failedPhotos > 0) {
         setPhotoWarning(
-          `Your review was posted. ${failedPhotos} of ${photos.length} photos could not be added.}`
+          `Your review was posted. ${failedPhotos} of ${photos.length} photos could not be added.`
         );
         return;
       }
