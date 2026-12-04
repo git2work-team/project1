@@ -1,7 +1,6 @@
-import React, { useEffect, useRef, useState } from "react";
+import React from "react";
 import "./RestaurantCard.css";
 import OpenNowBadge from "./OpenNowBadge";
-import { API_URL } from "./config.js";
 
 function Stars(props) {
   return (
@@ -41,53 +40,6 @@ function Stars(props) {
 }
 
 function RestaurantCard({ restaurant, onClick }) {
-  const [googlePhoto, setGooglePhoto] = useState(null);
-  const photoContainerRef = useRef(null);
-
-  useEffect(() => {
-    const container = photoContainerRef.current;
-
-    if (!container || !restaurant.googlePlaceId) {
-      return;
-    }
-
-    let active = true;
-
-    // Load the photo when the card gets close to the screen.
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (!entries[0].isIntersecting) {
-          return;
-        }
-
-        observer.disconnect();
-
-        fetch(`${API_URL}/restaurants/${restaurant._id}/google-photo`)
-          .then((response) => {
-            if (!response.ok) {
-              throw new Error("Could not load photo");
-            }
-
-            return response.json();
-          })
-          .then((data) => {
-            if (active) {
-              setGooglePhoto(data);
-            }
-          })
-          .catch((error) => console.error(error));
-      },
-      { rootMargin: "200px" }
-    );
-
-    observer.observe(container);
-
-    return () => {
-      active = false;
-      observer.disconnect();
-    };
-  }, [restaurant._id, restaurant.googlePlaceId]);
-
   const {
     name,
     description,
@@ -96,18 +48,19 @@ function RestaurantCard({ restaurant, onClick }) {
     cuisine,
     cuisineLabel,
     openingHours,
+    reviewPhotoUrl,
   } = restaurant;
 
   return (
     <div
       className="restaurant-card"
-      onClick={() => onClick(googlePhoto)}
+      onClick={() => onClick()}
       style={{ cursor: "pointer" }}
     >
-      <div className="card-photo-container" ref={photoContainerRef}>
-        {(googlePhoto?.imageUrl || restaurant.reviewPhotoUrl) && (
+      <div className="card-photo-container">
+        {reviewPhotoUrl && (
           <img
-            src={googlePhoto?.imageUrl || restaurant.reviewPhotoUrl}
+            src={reviewPhotoUrl}
             alt={`Photo of ${name}`}
             className="card-photo"
           />
