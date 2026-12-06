@@ -8,6 +8,7 @@ import Browse from "./Browse";
 import Login from "./Login";
 import Signup from "./Signup";
 import Settings from "./Settings";
+import NotFound from "./NotFound";
 import { getCurrentUser } from "./auth.js";
 import { getRestaurantById } from "./api.js";
 
@@ -29,9 +30,11 @@ function MyApp() {
   }
 
   useEffect(() => {
+    // Back/forward changes the URL. The tab links (#menu, #hours...) also fire popstate,
+    // so do not clear selectedRestaurant here. activeRestaurant already checks that it
+    // matches the restaurant id in the URL, so a real page change still loads the right one.
     function handlePopState() {
       setCurrentUrl(new URL(window.location.href));
-      setSelectedRestaurant(null);
       setReviewingRestaurant(null);
       setRestaurantError("");
     }
@@ -113,10 +116,13 @@ function MyApp() {
     case "/Settings":
       content = <Settings />;
       break;
-    default:
+    case "/":
       content = restaurantPage || (
         <Homepage openRestaurant={openRestaurant} onSearch={handleHomepageSearch} />
       );
+      break;
+    default:
+      content = <NotFound />;
       break;
   }
 

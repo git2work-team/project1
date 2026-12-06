@@ -26,6 +26,48 @@ afterEach(() => {
 // Like most restaurants in our database: no phone, email, website, price or dietary tags
 const plainRestaurant = { _id: "r1", name: "Scout Coffee", address: "1130 Garden Street" };
 
+test("hides empty contact rows and shows a short line instead", async () => {
+  mockReviews([]);
+  const { container } = render(<RestaurantPage selectedRestaurant={plainRestaurant} />);
+  await screen.findByText("No menu items yet.");
+
+  expect(screen.getByText("No contact info yet.")).toBeInTheDocument();
+  expect(screen.queryByText(/Phone:/)).not.toBeInTheDocument();
+  expect(screen.queryByText(/Email:/)).not.toBeInTheDocument();
+  expect(screen.queryByText(/Visit Website/)).not.toBeInTheDocument();
+  expect(screen.queryByText(/Average price/)).not.toBeInTheDocument();
+  expect(container.querySelector(".dietaryTags")).toBeNull();
+  expect(container.querySelector('a[href^="mailto:"]')).toBeNull();
+});
+
+test("shows contact rows that have a value", async () => {
+  mockReviews([]);
+  const restaurant = {
+    ...plainRestaurant,
+    phone: "805-555-0100",
+    website: "https://example.com",
+  };
+  render(<RestaurantPage selectedRestaurant={restaurant} />);
+  await screen.findByText("No menu items yet.");
+
+  expect(screen.getByText("Phone: 805-555-0100")).toBeInTheDocument();
+  expect(screen.getByRole("link", { name: /Visit Website/ })).toHaveAttribute(
+    "href",
+    "https://example.com"
+  );
+  expect(screen.queryByText(/Email:/)).not.toBeInTheDocument();
+  expect(screen.queryByText("No contact info yet.")).not.toBeInTheDocument();
+});
+
+test("shows a short line when the description and hours are missing", async () => {
+  mockReviews([]);
+  render(<RestaurantPage selectedRestaurant={plainRestaurant} />);
+  await screen.findByText("No menu items yet.");
+
+  expect(screen.getByText("No description yet.")).toBeInTheDocument();
+  expect(screen.getByText("Hours not listed.")).toBeInTheDocument();
+});
+
 test("shows No reviews yet instead of a 0.0 rating", async () => {
   mockReviews([]);
   render(<RestaurantPage selectedRestaurant={plainRestaurant} />);
