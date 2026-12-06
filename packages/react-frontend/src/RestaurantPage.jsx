@@ -115,6 +115,11 @@ function summarizeReviews(reviews) {
   };
 }
 
+// "1 review" or "3 reviews"
+function reviewCountText(count) {
+  return count === 1 ? "1 review" : `${count} reviews`;
+}
+
 function RestaurantPage(props) {
   const [reviews, setReviews] = useState([]);
   const [voting, setVoting] = useState(false);
@@ -202,9 +207,15 @@ function RestaurantPage(props) {
       <div className="restaurantFeatures">
         <div className="ratingAndPrice">
           <div className="restaurantRating">
-            <span>{restaurantToOpen.rating.toFixed(1)}</span>
-            <Stars rating={restaurantToOpen.rating} />
-            <span> ({restaurantToOpen.reviewsNumber} reviews)</span>
+            {restaurantToOpen.reviewsNumber > 0 ? (
+              <>
+                <span>{restaurantToOpen.rating.toFixed(1)}</span>
+                <Stars rating={restaurantToOpen.rating} />
+                <span> ({reviewCountText(restaurantToOpen.reviewsNumber)})</span>
+              </>
+            ) : (
+              <span>No reviews yet</span>
+            )}
           </div>
 
           <span>Average price: {restaurantToOpen.avgPrice}</span>
@@ -288,29 +299,31 @@ function RestaurantPage(props) {
         >
           Review {restaurantToOpen.name}
         </button>
-        <div className="rating-ratingBars">
-          <div className="ratingBox">
-            <p>Overall rating ({restaurantToOpen.reviewsNumber})</p>
-            <span className="ratingNumber">{restaurantToOpen.rating.toFixed(1)} / 5</span>
-            <Stars rating={restaurantToOpen.rating}></Stars>
-          </div>
-          <div className="ratingBarsBox">
-            {ratingPercentages.map((result) => {
-              return (
-                <div key={result.number} className="ratingBarRow">
-                  <span className="ratingBarLabel">{result.number} star</span>
-                  <div className="ratingBar">
-                    <div
-                      className="ratingBarToFill"
-                      style={{ width: `${result.roundedPercentage}%` }}
-                    ></div>
+        {reviews.length > 0 && (
+          <div className="rating-ratingBars">
+            <div className="ratingBox">
+              <p>Overall rating ({restaurantToOpen.reviewsNumber})</p>
+              <span className="ratingNumber">{restaurantToOpen.rating.toFixed(1)} / 5</span>
+              <Stars rating={restaurantToOpen.rating}></Stars>
+            </div>
+            <div className="ratingBarsBox">
+              {ratingPercentages.map((result) => {
+                return (
+                  <div key={result.number} className="ratingBarRow">
+                    <span className="ratingBarLabel">{result.number} star</span>
+                    <div className="ratingBar">
+                      <div
+                        className="ratingBarToFill"
+                        style={{ width: `${result.roundedPercentage}%` }}
+                      ></div>
+                    </div>
+                    <span className="ratingBarPercentage">{result.roundedPercentage}%</span>
                   </div>
-                  <span className="ratingBarPercentage">{result.roundedPercentage}%</span>
-                </div>
-              );
-            })}
+                );
+              })}
+            </div>
           </div>
-        </div>
+        )}
         {reviews.length === 0 && <p>No reviews yet.</p>}
         {reviews.map((review) => {
           let deleteButton = null;
