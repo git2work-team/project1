@@ -115,6 +115,11 @@ function summarizeReviews(reviews) {
   };
 }
 
+// True when a field has something to show (no restaurant has phone, email or website yet)
+function hasValue(value) {
+  return value !== undefined && value !== null && String(value).trim() !== "";
+}
+
 // "1 review" or "3 reviews"
 function reviewCountText(count) {
   return count === 1 ? "1 review" : `${count} reviews`;
@@ -142,6 +147,10 @@ function RestaurantPage(props) {
   };
   const mapQuery = encodeURIComponent(restaurantToOpen.address);
   const ratingPercentages = calculateRatingPercentages(restaurantToOpen);
+  const dietaryTags = restaurantToOpen.dietaryOptions.split(" ").filter((tag) => tag !== "");
+  const hasPhone = hasValue(restaurantToOpen.phone);
+  const hasEmail = hasValue(restaurantToOpen.email);
+  const hasWebsite = hasValue(restaurantToOpen.website);
 
   async function handleVote(reviewId, vote) {
     const user = getCurrentUser();
@@ -218,14 +227,18 @@ function RestaurantPage(props) {
             )}
           </div>
 
-          <span>Average price: {restaurantToOpen.avgPrice}</span>
+          {hasValue(restaurantToOpen.avgPrice) && (
+            <span>Average price: {restaurantToOpen.avgPrice}</span>
+          )}
         </div>
 
-        <div className="dietaryTags">
-          {restaurantToOpen.dietaryOptions.split(" ").map((item) => (
-            <span key={item}>#{item}</span>
-          ))}
-        </div>
+        {dietaryTags.length > 0 && (
+          <div className="dietaryTags">
+            {dietaryTags.map((item) => (
+              <span key={item}>#{item}</span>
+            ))}
+          </div>
+        )}
       </div>
       <RestaurantPhotos photos={restaurantPhotos} />
       <RestaurantActions
@@ -242,19 +255,29 @@ function RestaurantPage(props) {
       <div className="restaurantDetails">
         <section id="about">
           <h2>About</h2>
-          <p>{restaurantToOpen.description}</p>
+          <p>
+            {hasValue(restaurantToOpen.description)
+              ? restaurantToOpen.description
+              : "No description yet."}
+          </p>
         </section>
+        {/* Keep all four sections so the two-column layout in RestaurantPage.css stays the same */}
         <section className="restaurantContacts">
           <h2>Contact</h2>
-          <p>Phone: {restaurantToOpen.phone} </p>
-          <p>
-            Email: <a href={`mailto:${restaurantToOpen.email}`}>{restaurantToOpen.email}</a>
-          </p>
-          <p>
-            <a href={restaurantToOpen.website} target="_blank" rel="noopener noreferrer">
-              Visit Website <span aria-hidden="true">↗</span>
-            </a>
-          </p>
+          {!hasPhone && !hasEmail && !hasWebsite && <p>No contact info yet.</p>}
+          {hasPhone && <p>Phone: {restaurantToOpen.phone}</p>}
+          {hasEmail && (
+            <p>
+              Email: <a href={`mailto:${restaurantToOpen.email}`}>{restaurantToOpen.email}</a>
+            </p>
+          )}
+          {hasWebsite && (
+            <p>
+              <a href={restaurantToOpen.website} target="_blank" rel="noopener noreferrer">
+                Visit Website <span aria-hidden="true">↗</span>
+              </a>
+            </p>
+          )}
         </section>
         <section id="location" className="restaurantLocation">
           <h2>Location</h2>
@@ -285,7 +308,7 @@ function RestaurantPage(props) {
         </section>
         <section id="hours" className="restaurantHours">
           <h2>Hours</h2>
-          <p>{restaurantToOpen.hours}</p>
+          <p>{hasValue(restaurantToOpen.hours) ? restaurantToOpen.hours : "Hours not listed."}</p>
         </section>
       </div>
       <RestaurantMenu restaurantId={restaurantToOpen._id} />
