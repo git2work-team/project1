@@ -2,6 +2,7 @@ import React, { useState, useEffect, useMemo } from "react";
 import { getCurrentUser, updateCurrentUser } from "./auth";
 import { getUserById, updateUser, uploadProfilePhoto } from "./api";
 import Avatar from "./Avatar";
+import { USER_RESTRICTIONS } from "./dietaryRestrictions.js";
 import "./Settings.css";
 
 const MAX_BIO_LENGTH = 500;
@@ -33,14 +34,21 @@ function userToForm(saved) {
   return {
     fullName: saved.fullName || "",
     bio: saved.bio || "",
-    allergies: (saved.allergies || []).join(", "),
+    dietaryRestrictions: (saved.dietaryRestrictions || []).filter((item) =>
+      USER_RESTRICTIONS.includes(item)
+    ),
     dislikedFoods: (saved.dislikedFoods || []).join(", "),
   };
 }
 
 function Settings() {
   const user = getCurrentUser();
-  const [form, setForm] = useState({ fullName: "", bio: "", allergies: "", dislikedFoods: "" });
+  const [form, setForm] = useState({
+    fullName: "",
+    bio: "",
+    dietaryRestrictions: [],
+    dislikedFoods: "",
+  });
   const [savedPhotoUrl, setSavedPhotoUrl] = useState(null);
   const [photo, setPhoto] = useState(null);
   const [removePhoto, setRemovePhoto] = useState(false);
@@ -98,7 +106,7 @@ function Settings() {
   }
 
   // If loading failed there is nothing to edit. Showing an empty form could let someone
-  // save blanks over their real bio and allergies, so the form is not shown at all.
+  // save blanks over their real bio and dietary restrictions, so the form is not shown at all.
   if (loadError) {
     return (
       <div className="settings-page">
@@ -129,12 +137,10 @@ function Settings() {
     event.preventDefault();
 
     const fullName = form.fullName.trim();
-    const allergies = textToList(form.allergies);
     const dislikedFoods = textToList(form.dislikedFoods);
 
     const problem =
       (fullName === "" && "Enter your name") ||
-      checkList(allergies, "Allergies") ||
       checkList(dislikedFoods, "Foods I don't eat");
     if (problem) {
       setMessage({ type: "error", text: problem });
@@ -144,7 +150,12 @@ function Settings() {
     setIsSaving(true);
     setMessage(null);
     // email is not sent, so it can't be changed from this page
-    const fields = { fullName, bio: form.bio, allergies, dislikedFoods };
+    const fields = {
+      fullName,
+      bio: form.bio,
+      dietaryRestrictions: form.dietaryRestrictions,
+      dislikedFoods,
+    };
 
     // Upload a new photo first. If that fails nothing is saved, so the profile never half saves.
     const photoStep = photo
@@ -171,6 +182,13 @@ function Settings() {
       })
       .catch((error) => setMessage({ type: "error", text: error.message }))
       .finally(() => setIsSaving(false));
+  }
+
+  function handleRestrictionChange(event) {
+    const { value, checked } = event.target;
+    const others = form.dietaryRestrictions.filter((item) => item !== value);
+    setForm({ ...form, dietaryRestrictions: checked ? [...others, value] : others });
+    setMessage(null);
   }
 
   function handlePhotoPick(event) {
@@ -238,15 +256,23 @@ function Settings() {
           {form.bio.length}/{MAX_BIO_LENGTH}
         </p>
 
-        <label htmlFor="allergies">Allergies</label>
-        <input
-          type="text"
-          id="allergies"
-          name="allergies"
-          placeholder="Separate with commas, e.g. peanuts, shellfish"
-          value={form.allergies}
-          onChange={handleChange}
-        />
+        <fieldset className="settings-restrictions">
+          <legend>Dietary restrictions</legend>
+          <div className="settings-checkboxes">
+            {USER_RESTRICTIONS.map((restriction) => (
+              <label key={restriction}>
+                <input
+                  type="checkbox"
+                  value={restriction}
+                  checked={form.dietaryRestrictions.includes(restriction)}
+                  onChange={handleRestrictionChange}
+                />
+                {restriction}
+              </label>
+            ))}
+          </div>
+          <p className="settings-hint">Menus will only show items that fit these.</p>
+        </fieldset>
 
         <label htmlFor="dislikedFoods">Foods I don&apos;t eat</label>
         <input

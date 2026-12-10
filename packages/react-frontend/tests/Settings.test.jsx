@@ -11,7 +11,7 @@ const savedUser = {
   fullName: "Ann",
   email: "ann@example.com",
   bio: "Loves tacos",
-  allergies: ["peanuts", "shellfish"],
+  dietaryRestrictions: ["Vegan", "Nut-Free"],
   dislikedFoods: ["pork"],
 };
 
@@ -39,18 +39,24 @@ test("fills the form with the saved profile", async () => {
 
   expect(await screen.findByLabelText("Name")).toHaveValue("Ann");
   expect(screen.getByLabelText("Bio")).toHaveValue("Loves tacos");
-  expect(screen.getByLabelText("Allergies")).toHaveValue("peanuts, shellfish");
+  expect(screen.getByLabelText("Vegan")).toBeChecked();
+  expect(screen.getByLabelText("Nut-Free")).toBeChecked();
+  expect(screen.getByLabelText("Vegetarian")).not.toBeChecked();
+  expect(screen.getByLabelText("Gluten-Free")).not.toBeChecked();
+  // Spicy is a menu tag only, so it is not a choice here
+  expect(screen.queryByLabelText("Spicy")).not.toBeInTheDocument();
   expect(screen.getByLabelText("Foods I don't eat")).toHaveValue("pork");
 });
 
-test("saves the changes, turns the text into lists and does not send the email", async () => {
+test("saves the changes, sends the checked restrictions and does not send the email", async () => {
   globalThis.fetch
     .mockResolvedValueOnce(reply(savedUser))
-    .mockResolvedValueOnce(reply({ ...savedUser, fullName: "Ann B", allergies: ["peanuts"] }));
+    .mockResolvedValueOnce(reply({ ...savedUser, fullName: "Ann B", dietaryRestrictions: ["Vegan", "Gluten-Free"] }));
   render(<Settings />);
 
   fireEvent.change(await screen.findByLabelText("Name"), { target: { value: " Ann B " } });
-  fireEvent.change(screen.getByLabelText("Allergies"), { target: { value: "peanuts, , " } });
+  fireEvent.click(screen.getByLabelText("Nut-Free"));
+  fireEvent.click(screen.getByLabelText("Gluten-Free"));
   fireEvent.click(screen.getByRole("button", { name: "Save changes" }));
 
   expect(await screen.findByText("Saved")).toBeInTheDocument();
@@ -62,7 +68,7 @@ test("saves the changes, turns the text into lists and does not send the email",
   expect(JSON.parse(options.body)).toEqual({
     fullName: "Ann B",
     bio: "Loves tacos",
-    allergies: ["peanuts"],
+    dietaryRestrictions: ["Vegan", "Gluten-Free"],
     dislikedFoods: ["pork"],
   });
   // the navbar reads this, and the private details are not kept in the browser
@@ -107,18 +113,6 @@ test("does not save a blank name", async () => {
   fireEvent.click(screen.getByRole("button", { name: "Save changes" }));
 
   expect(await screen.findByText("Enter your name")).toBeInTheDocument();
-  expect(globalThis.fetch).toHaveBeenCalledTimes(1);
-});
-
-test("does not save more than 20 allergies", async () => {
-  globalThis.fetch.mockResolvedValueOnce(reply(savedUser));
-  render(<Settings />);
-
-  const tooMany = Array.from({ length: 21 }, (_, i) => `food${i}`).join(", ");
-  fireEvent.change(await screen.findByLabelText("Allergies"), { target: { value: tooMany } });
-  fireEvent.click(screen.getByRole("button", { name: "Save changes" }));
-
-  expect(await screen.findByText(/at most 20 items/)).toBeInTheDocument();
   expect(globalThis.fetch).toHaveBeenCalledTimes(1);
 });
 

@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import { USER_RESTRICTIONS } from "./dietary-tags.js";
 
 const UserSchema = new mongoose.Schema(
   {
@@ -37,9 +38,14 @@ const UserSchema = new mongoose.Schema(
       maxlength: [500, "Bio is too long"],
       default: "",
     },
-    allergies: {
-      type: [{ type: String, trim: true, maxlength: [50, "An allergy is too long"] }],
-      validate: [(list) => list.length <= 20, "Too many allergies"],
+    // Picked from a fixed list in settings. Used to hide menu items the person can't eat.
+    dietaryRestrictions: {
+      type: [
+        {
+          type: String,
+          enum: { values: USER_RESTRICTIONS, message: "{VALUE} is not a dietary restriction" },
+        },
+      ],
       default: [],
     },
     dislikedFoods: {
