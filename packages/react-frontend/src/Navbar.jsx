@@ -3,6 +3,7 @@ import React, { useState, useEffect } from "react";
 import "./Navbar.css";
 import { getCurrentUser, logOut, USER_CHANGED_EVENT } from "./auth";
 import { getUserById } from "./api";
+import Avatar from "./Avatar";
 
 function Navbar() {
   const [user, setUser] = useState(getCurrentUser);
@@ -51,22 +52,7 @@ function Navbar() {
             aria-expanded={isOpen}
             onClick={() => setIsOpen((current) => !current)}
           >
-            {user && user.profileImageUrl ? (
-              <img className="profile-photo" src={user.profileImageUrl} alt="" />
-            ) : (
-              <svg
-                width="28"
-                height="28"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                aria-hidden="true"
-              >
-                <circle cx="12" cy="6" r="4" />
-                <path d="M4 21v-2a8 8 0 0 1 16 0v2" />
-              </svg>
-            )}
+            <Avatar url={user?.profileImageUrl} />
           </button>
 
           {/* Only display the panel while open. */}

@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo } from "react";
 import { getCurrentUser, updateCurrentUser } from "./auth";
 import { getUserById, updateUser, uploadProfilePhoto } from "./api";
+import Avatar from "./Avatar";
 import "./Settings.css";
 
 const MAX_BIO_LENGTH = 500;
@@ -194,20 +195,7 @@ function Settings() {
 
         <div className="settings-photo-row">
           <div className="settings-avatar">
-            {shownPhoto ? (
-              <img src={shownPhoto} alt="Profile" />
-            ) : (
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                aria-hidden="true"
-              >
-                <circle cx="12" cy="6" r="4" />
-                <path d="M4 21v-2a8 8 0 0 1 16 0v2" />
-              </svg>
-            )}
+            <Avatar url={shownPhoto} alt="Profile" />
           </div>
           <div>
             <label htmlFor="photo">Profile photo</label>
