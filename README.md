@@ -89,6 +89,7 @@ All of these run from the project root. The backend tests do not need a `.env` f
 | All backend tests (unit, mock and in-memory) | `npm test`                                          |
 | Backend mock tests only                      | `npm run test:mock -w express-backend`              |
 | Backend in-memory database tests only        | `npm run test:memory -w express-backend`            |
+| API acceptance tests (Supertest)             | `npm run test:acceptance -w express-backend`        |
 | Backend coverage                             | `npm test -w express-backend -- --coverage`         |
 | Frontend component tests                     | `npm run test:comp -w react-frontend`               |
 | Frontend coverage                            | `npm run test:comp -w react-frontend -- --coverage` |
@@ -98,6 +99,7 @@ All of these run from the project root. The backend tests do not need a `.env` f
 
 Notes:
 
+- The API acceptance tests are in `packages/express-backend/tests/acceptance`. Each test file matches a Gherkin `.feature` file in `tests/acceptance/features`, and each Given, When and Then step is a comment in the test. They use Supertest to send real HTTP requests to the Express app, with an in-memory database. `npm test` runs them too.
 - The in-memory tests use `mongodb-memory-server`. The first run downloads a MongoDB binary, so it is slow and needs internet. After that it is cached.
 - The backend coverage command has to use `-w express-backend`. Coverage reports go to a `coverage/` folder in each package, which git ignores.
 - CI lints each package with its own ESLint config (the two lint commands above). The root `npm run lint` uses a different config and reports extra errors on the frontend files, so use the package commands to match CI.
