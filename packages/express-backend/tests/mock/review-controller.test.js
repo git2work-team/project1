@@ -43,7 +43,7 @@ describe("getReviews", () => {
     await reviewController.getReviews(req, res);
 
     expect(Review.find).toHaveBeenCalledWith({ restaurantId: "r1", userId: "u1" });
-    expect(fakePopulate1).toHaveBeenCalledWith("userId", "fullName");
+    expect(fakePopulate1).toHaveBeenCalledWith("userId", "fullName profileImageUrl");
     expect(fakePopulate2).toHaveBeenCalledWith("restaurantId", "name");
     expect(fakeSort).toHaveBeenCalledWith({ createdAt: -1 });
     expect(ReviewPhoto.find).toHaveBeenCalledWith({ reviewId: "rev1" });

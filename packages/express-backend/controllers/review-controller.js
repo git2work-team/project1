@@ -15,8 +15,9 @@ async function getReviews(req, res) {
     filter.userId = userId;
   }
 
+  // only the name and photo of the author are sent, nothing private
   const reviews = await Review.find(filter)
-    .populate("userId", "fullName")
+    .populate("userId", "fullName profileImageUrl")
     .populate("restaurantId", "name")
     .sort({ createdAt: -1 });
 
@@ -36,7 +37,7 @@ async function getReviews(req, res) {
 
 async function getReviewById(req, res) {
   const review = await Review.findById(req.params.id)
-    .populate("userId", "fullName")
+    .populate("userId", "fullName profileImageUrl")
     .populate("restaurantId", "name");
   if (!review) {
     return res.status(404).json({ error: "Review not found" });

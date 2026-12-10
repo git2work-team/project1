@@ -112,6 +112,21 @@ test ("signed-in user can vote on a review",
     expect(voteCall).toBeUndefined();
   });
 
+  test("shows the reviewer's photo, or the default icon if they have none", async () => {
+    const photoUrl = "https://res.cloudinary.com/demo/image/upload/profile-photos/u1/me.jpg";
+    mockVoteRequests([
+      { ...review, _id: "a", userId: { _id: "u1", fullName: "Ann", profileImageUrl: photoUrl } },
+      { ...review, _id: "b", userId: { _id: "u2", fullName: "Bob", profileImageUrl: null } },
+    ]);
+    const { container } = render(<RestaurantPage selectedRestaurant={voteRestaurant} />);
+
+    await screen.findByText("Ann");
+    const reviewItems = container.querySelectorAll(".reviewItem");
+    expect(reviewItems[0].querySelector(".reviewAvatar img").getAttribute("src")).toBe(photoUrl);
+    expect(reviewItems[1].querySelector(".reviewAvatar img")).toBeNull();
+    expect(reviewItems[1].querySelector(".reviewAvatar svg")).not.toBeNull();
+  });
+
   test("the rating distribution percentages are added up to 100%", async () => {
     mockVoteRequests([
         { ...review, _id: "5", rating: 5 },

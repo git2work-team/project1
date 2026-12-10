@@ -7,6 +7,7 @@ import { getCurrentUser } from "./auth.js";
 import OpenNowBadge from "./OpenNowBadge";
 import { deleteReview } from "./api.js";
 import ReportReview from "./ReportReview.jsx";
+import Avatar from "./Avatar.jsx";
 function Stars(props) {
   return (
     <span>
@@ -373,7 +374,12 @@ function RestaurantPage(props) {
           return (
             <div key={review._id} className="reviewItem">
               {/* userId is null when the user who wrote the review was deleted */}
-              <p className="reviewUser">{review.userId?.fullName || "Deleted user"}</p>
+              <div className="reviewAuthor">
+                <div className="reviewAvatar">
+                  <Avatar url={review.userId?.profileImageUrl} />
+                </div>
+                <p className="reviewUser">{review.userId?.fullName || "Deleted user"}</p>
+              </div>
               <div className="reviewRatingDate">
                 <Stars rating={review.rating} size="26px" />
                 <span className="reviewDate">
