@@ -1,6 +1,8 @@
 import { jest, describe, test, expect, afterEach } from "@jest/globals";
 import SavedRestaurant from "../../tables/saved-restaurant.js";
 import Restaurant from "../../tables/restaurant.js";
+import Review from "../../tables/review.js";
+import ReviewPhoto from "../../tables/review-photo.js";
 import User from "../../tables/user.js";
 import savedRestaurantController from "../../controllers/saved-restaurant-controller.js";
 import { mockRes } from "../helper/mock-res.js";
@@ -26,12 +28,21 @@ describe("getSavedRestaurants", () => {
     expect(res.json).toHaveBeenCalledWith({ error: "User not found" });
   });
 
-  test("returns saved restaurants with restaurant details, newest first", async () => {
-    const saved = [{ restaurantId: { name: "Taco Spot" } }];
+  test("returns saved restaurants with details and a review photo, newest first", async () => {
+    const saved = [
+      { toJSON: () => ({ restaurantId: { _id: "r1", name: "Taco Spot" } }) },
+      { toJSON: () => ({ restaurantId: { _id: "r2", name: "No Photos" } }) },
+      { toJSON: () => ({ restaurantId: null }) },
+    ];
     jest.spyOn(User, "exists").mockResolvedValue({ _id: "u1" });
     const fakeSort = jest.fn().mockResolvedValue(saved);
     const fakePopulate = jest.fn().mockReturnValue({ sort: fakeSort });
     jest.spyOn(SavedRestaurant, "find").mockReturnValue({ populate: fakePopulate });
+    jest
+      .spyOn(Review, "distinct")
+      .mockImplementation(async (field, filter) => (filter.restaurantId === "r1" ? ["rev1"] : []));
+    const fakePhotoSort = jest.fn().mockResolvedValue({ imageUrl: "taco.jpg" });
+    jest.spyOn(ReviewPhoto, "findOne").mockReturnValue({ sort: fakePhotoSort });
     const req = { params: { userId: "u1" }, user: { id: "u1" } };
     const res = mockRes();
 
@@ -40,7 +51,15 @@ describe("getSavedRestaurants", () => {
     expect(SavedRestaurant.find).toHaveBeenCalledWith({ userId: "u1" });
     expect(fakePopulate).toHaveBeenCalledWith("restaurantId");
     expect(fakeSort).toHaveBeenCalledWith({ savedAt: -1 });
-    expect(res.json).toHaveBeenCalledWith(saved);
+    expect(ReviewPhoto.findOne).toHaveBeenCalledWith({ reviewId: { $in: ["rev1"] } });
+    expect(fakePhotoSort).toHaveBeenCalledWith({ uploadedAt: 1, _id: 1 });
+    // the restaurant without reviews skips the photo lookup, the deleted one is left alone
+    expect(ReviewPhoto.findOne).toHaveBeenCalledTimes(1);
+    expect(res.json).toHaveBeenCalledWith([
+      { restaurantId: { _id: "r1", name: "Taco Spot", reviewPhotoUrl: "taco.jpg" } },
+      { restaurantId: { _id: "r2", name: "No Photos", reviewPhotoUrl: null } },
+      { restaurantId: null },
+    ]);
   });
 
   test("returns 403 when reading someone else's saved restaurants", async () => {

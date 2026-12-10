@@ -24,7 +24,7 @@ What you can do on the site:
 - Sign up and log in with an email and password (the Google button does not work on the live site yet)
 - Write a review with a star rating and photos
 - Report someone else's review
-- Save places to your Want-to-Try list
+- Save places to your Saved list
 - Change your settings (name, profile photo, bio, allergies and foods you do not like)
 
 ### First time on the site
@@ -35,7 +35,7 @@ What you can do on the site:
 4. To do more than look around, make an account. Click the profile icon in the top right, then **Log in**. On the log in page, click **Sign Up** and fill in the form.
 5. On a restaurant page, click **Write a review**. Pick a star rating, write a few words, add photos if you want, and click **Post Review**.
 6. Under someone else's review, click **Report**, pick a reason and send it.
-7. On a restaurant page, click **Save**. Then click **Saved** in the top bar to see your Want-to-Try list.
+7. On a restaurant page, click **Save**. Then click **Saved** in the top bar to see your saved restaurants.
 8. Click the profile icon, then **Settings**, to change your name, photo, bio or allergies.
 
 ## Running it locally (for developers)

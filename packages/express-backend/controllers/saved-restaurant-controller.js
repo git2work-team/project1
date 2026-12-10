@@ -1,6 +1,22 @@
 import SavedRestaurant from "../tables/saved-restaurant.js";
 import Restaurant from "../tables/restaurant.js";
+import Review from "../tables/review.js";
+import ReviewPhoto from "../tables/review-photo.js";
 import User from "../tables/user.js";
+
+// The photo shown for a restaurant is the oldest photo on any of its reviews, the same
+// one the Browse cards use. Returns null if nobody has added a photo yet.
+async function getFirstReviewPhotoUrl(restaurantId) {
+  const reviewIds = await Review.distinct("_id", { restaurantId });
+  if (reviewIds.length === 0) {
+    return null;
+  }
+  const photo = await ReviewPhoto.findOne({ reviewId: { $in: reviewIds } }).sort({
+    uploadedAt: 1,
+    _id: 1,
+  });
+  return photo ? photo.imageUrl : null;
+}
 
 async function getSavedRestaurants(req, res) {
   const { userId } = req.params;
@@ -16,7 +32,17 @@ async function getSavedRestaurants(req, res) {
   const savedRestaurants = await SavedRestaurant.find({ userId })
     .populate("restaurantId")
     .sort({ savedAt: -1 });
-  res.json(savedRestaurants);
+
+  // restaurantId is null when the restaurant was deleted, so there is nothing to add a photo to
+  const savedWithPhotos = [];
+  for (const saved of savedRestaurants) {
+    const entry = saved.toJSON();
+    if (entry.restaurantId) {
+      entry.restaurantId.reviewPhotoUrl = await getFirstReviewPhotoUrl(entry.restaurantId._id);
+    }
+    savedWithPhotos.push(entry);
+  }
+  res.json(savedWithPhotos);
 }
 
 async function saveRestaurant(req, res) {

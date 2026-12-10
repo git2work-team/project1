@@ -1,53 +1,74 @@
 import React, { useState, useEffect } from "react";
 import { getCurrentUser } from "./auth.js";
 import { getSavedRestaurants, unsaveRestaurant } from "./api.js";
+import OpenNowBadge from "./OpenNowBadge";
 import "./WantToTry.css";
 import { updateSavedRestaurantTried } from "./api.js";
 
-const deals = [
-  "Woodstock's Pizza - deal of the week",
-  "Taqueria Santa Cruz - deal of the week",
-  "Scout Coffee - student discount",
-];
-
-const filters = ["All", "Deals", "Short wait", "Tried"];
+const filters = ["All", "Not tried", "Tried"];
 
 function SpotCard(props) {
   const spot = props.spot;
-  let tagClass = "wtt-tag";
-  if (spot.tag === "Deal") {
-    tagClass += " wtt-tag-deal";
-  } else if (spot.tag === "Short wait") {
-    tagClass += " wtt-tag-short";
-  } else {
-    tagClass += " wtt-tag-wait";
-  }
 
   return (
-    <div className={spot.tried ? "wtt-card wtt-card-tried" : "wtt-card"}>
-      <div className="wtt-image">IMAGE</div>
+    <article className={spot.tried ? "wtt-card wtt-card-tried" : "wtt-card"}>
+      {/* the photo opens the restaurant page, like the name does */}
+      <button
+        type="button"
+        className="wtt-photo"
+        onClick={() => props.openRestaurant(spot)}
+        aria-label={`Open ${spot.name}`}
+      >
+        {spot.reviewPhotoUrl ? (
+          <img src={spot.reviewPhotoUrl} alt={`Photo of ${spot.name}`} />
+        ) : (
+          <span>No photos yet</span>
+        )}
+      </button>
+
       <div className="wtt-info">
         <h3>
-          <button onClick={() => props.openRestaurant(spot)}>{spot.name}</button>
+          <button type="button" onClick={() => props.openRestaurant(spot)}>
+            {spot.name}
+          </button>
         </h3>
-        <span className={tagClass}>{spot.tag}</span>
+
+        <div className="wtt-badges">
+          {(spot.cuisineLabel || spot.cuisine) && (
+            <span className="wtt-cuisine">{spot.cuisineLabel || spot.cuisine}</span>
+          )}
+          <OpenNowBadge openingHours={spot.openingHours} />
+        </div>
+
+        {spot.description && <p className="wtt-description">{spot.description}</p>}
+
+        <div className="wtt-location">
+          <span aria-hidden="true">📍</span>
+          <span className="wtt-location-text">{spot.address}</span>
+        </div>
       </div>
+
       <div className="wtt-actions">
-        <button className="wtt-btn wtt-btn-orange" onClick={() => props.toggleTried(spot._id)}>
+        <button
+          type="button"
+          className={spot.tried ? "wtt-btn wtt-btn-tried" : "wtt-btn"}
+          onClick={() => props.toggleTried(spot._id)}
+        >
           {spot.tried ? "Tried ✓" : "Mark as tried"}
         </button>
-        <button className="wtt-btn wtt-btn-outline" onClick={() => props.removeSpot(spot._id)}>
+        <button type="button" className="wtt-btn" onClick={() => props.removeSpot(spot._id)}>
           Remove
         </button>
       </div>
-    </div>
+    </article>
   );
 }
 
 function WantToTry(props) {
   const [spots, setSpots] = useState([]);
   const [filter, setFilter] = useState("All");
-  const [, setError] = useState("");
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState("");
   const user = getCurrentUser();
   useEffect(() => {
     if (!user) {
@@ -63,7 +84,8 @@ function WantToTry(props) {
       })
       .catch((error) => {
         setError(error.message);
-      });
+      })
+      .finally(() => setIsLoading(false));
   }, []);
   async function toggleTried(id) {
     const spot = spots.find((i) => i._id === id);
@@ -101,20 +123,28 @@ function WantToTry(props) {
   }
 
   const shown = spots.filter((spot) => {
-    if (filter === "Deals") return spot.tag === "Deal";
-    if (filter === "Short wait") return spot.tag === "Short wait";
+    if (filter === "Not tried") return !spot.tried;
     if (filter === "Tried") return spot.tried;
     return true;
   });
 
+  let emptyText = "";
+  if (!isLoading && shown.length === 0) {
+    emptyText =
+      spots.length === 0
+        ? "You haven't saved any restaurants yet. Press Save on a restaurant page to add it here."
+        : "No restaurants match this filter.";
+  }
+
   return (
     <div className="wtt-page">
-      <h1>My Want-to-Try List</h1>
+      <h1>Saved</h1>
 
       <div className="wtt-filters">
         {filters.map((name) => (
           <button
             key={name}
+            type="button"
             className={filter === name ? "wtt-pill wtt-pill-active" : "wtt-pill"}
             onClick={() => setFilter(name)}
           >
@@ -123,28 +153,32 @@ function WantToTry(props) {
         ))}
       </div>
 
-      <div className="wtt-body">
-        <div className="wtt-list">
-          {shown.length === 0 && <p className="wtt-empty">No places here yet.</p>}
-          {shown.map((spot) => (
-            <SpotCard
-              key={spot._id}
-              spot={spot}
-              toggleTried={toggleTried}
-              removeSpot={removeSpot}
-              openRestaurant={props.openRestaurant}
-            />
-          ))}
-        </div>
+      {error && (
+        <p className="wtt-message wtt-message-error" role="alert">
+          {error}
+        </p>
+      )}
+      {isLoading && (
+        <p className="wtt-message" role="status">
+          Loading your saved restaurants...
+        </p>
+      )}
+      {emptyText && (
+        <p className="wtt-message" role="status">
+          {emptyText}
+        </p>
+      )}
 
-        <div className="wtt-deals">
-          <h3>Deals this week</h3>
-          {deals.map((deal) => (
-            <div key={deal} className="wtt-deal-row">
-              {deal}
-            </div>
-          ))}
-        </div>
+      <div className="wtt-list">
+        {shown.map((spot) => (
+          <SpotCard
+            key={spot._id}
+            spot={spot}
+            toggleTried={toggleTried}
+            removeSpot={removeSpot}
+            openRestaurant={props.openRestaurant}
+          />
+        ))}
       </div>
     </div>
   );
