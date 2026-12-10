@@ -66,8 +66,6 @@ export function RestaurantActions(props) {
 //create a restaurant gallery
 export function RestaurantPhotos(props) {
   const [photoIndex, setPhotoIndex] = useState(0);
-  const reviewPhotos = props.photos || [];
-
     const photos = props.photos || [];
     const mainPhoto = photos[0];
   const [galleryOpen, setGalleryOpen] = useState(false);
