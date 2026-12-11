@@ -17,6 +17,7 @@ const MenuItemSchema = new mongoose.Schema(
     description: {
       type: String,
       trim: true,
+      maxlength: [500, "Description must be 500 characters or fewer."],
     },
     price: {
       type: Number,
