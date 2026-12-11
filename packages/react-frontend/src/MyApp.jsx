@@ -60,6 +60,21 @@ function MyApp() {
     return () => controller.abort();
   }, [restaurantId, activeRestaurant]);
 
+  function updateBrowseFilters({searchTerm, selectedCuisines, sortBy}) {
+    const url = new URL(window.location.href);
+    url.searchParams.delete("search");
+    url.searchParams.delete("cuisine");
+    url.searchParams.delete("sort");
+
+    if(searchTerm) url.searchParams.set("search", searchTerm);
+    for (const cuisine of selectedCuisines) {
+      url.searchParams.append("cuisine", cuisine)
+    }
+    if (sortBy) url.searchParams.set("sort", sortBy);
+    window.history.replaceState(window.history.state, "", url);
+    setCurrentUrl(url);
+  }
+
   function openRestaurant(restaurant) {
     const params = new URLSearchParams({ restaurant: restaurant._id });
     window.history.pushState({}, "", `/Browse?${params}`);
@@ -97,7 +112,10 @@ function MyApp() {
       content = restaurantPage || (
         <Browse
           openRestaurant={openRestaurant}
-          initialSearch={currentUrl.searchParams.get("search")}
+          searchTerm={currentUrl.searchParams.get("search") ?? ""}
+          selectedCuisines={currentUrl.searchParams.getAll("cuisine")}
+          sortBy={currentUrl.searchParams.get("sort") ?? ""}
+          onFiltersChange={updateBrowseFilters}
         />
       );
       break;
