@@ -39,7 +39,7 @@ test("does not submit anything if the search bar is empty and submits if user en
   render(<Homepage onSearch={onSearch} />);
 
   await screen.findByText("No restaurants available yet.");
-  const search = screen.getByPlaceholderText("Search restaurants, cuisines...");
+  const search = screen.getByPlaceholderText(/search restaurants, cuisines/i);
 
   await user.type(search, "   {Enter}");
   expect(onSearch).not.toHaveBeenCalled();
