@@ -25,6 +25,22 @@ jest.unstable_mockModule("../src/RestaurantCard.jsx", () => ({
 
 const { default: Browse } = await import("../src/Browse.jsx");
 
+function BrowseWithFilters({ initialSearch = "", openRestaurant }) {
+  const [filters, setFilters] = React.useState({
+    searchTerm: initialSearch,
+    selectedCuisines: [],
+    sortBy: "",
+  });
+
+  return (
+    <Browse
+      {...filters}
+      openRestaurant={openRestaurant}
+      onFiltersChange={setFilters}
+    />
+  );
+}
+
 const mockRestaurants = [
   {
     _id: "r1",
@@ -59,7 +75,7 @@ beforeEach(() => {
 
 test("renders heading, shows loading state, displays restaurants, and calls openRestaurant on click", async () => {
   const openRestaurant = jest.fn();
-  render(<Browse openRestaurant={openRestaurant} />);
+  render(<BrowseWithFilters openRestaurant={openRestaurant} />);
 
   expect(
     screen.getByRole("heading", { name: "Browse Restaurants" })
@@ -76,7 +92,7 @@ test("renders heading, shows loading state, displays restaurants, and calls open
 
 test("uses initialSearch and debounces search input by 250ms", async () => {
   jest.useFakeTimers();
-  render(<Browse initialSearch="Taco" openRestaurant={() => {}} />);
+  render(<BrowseWithFilters initialSearch="Taco" openRestaurant={() => {}} />);
 
   const searchInput = screen.getByPlaceholderText(
     "Search by name, address, description..."
@@ -113,7 +129,7 @@ test("uses initialSearch and debounces search input by 250ms", async () => {
 
 test("toggles cuisine dropdown, formats labels, selects cuisines, and closes on outside click", async () => {
   jest.useFakeTimers();
-  render(<Browse openRestaurant={() => {}} />);
+  render(<BrowseWithFilters openRestaurant={() => {}} />);
 
   await screen.findByText("Zesty Taco");
 
@@ -151,7 +167,7 @@ test("toggles cuisine dropdown, formats labels, selects cuisines, and closes on 
 });
 
 test("sorts restaurants by highest rated, most reviewed, and alphabetical", async () => {
-  render(<Browse openRestaurant={() => {}} />);
+  render(<BrowseWithFilters openRestaurant={() => {}} />);
   await screen.findByText("Zesty Taco");
 
   const sortSelect = screen.getByDisplayValue("Sort By: Default");
@@ -171,7 +187,7 @@ test("sorts restaurants by highest rated, most reviewed, and alphabetical", asyn
 
 test("Clear Filters resets search, cuisines, and sort", async () => {
   jest.useFakeTimers();
-  render(<Browse initialSearch="Grill" openRestaurant={() => {}} />);
+  render(<BrowseWithFilters initialSearch="Grill" openRestaurant={() => {}} />);
 
   await screen.findByText("Zesty Taco");
 
@@ -213,7 +229,7 @@ test("shows empty message and error alerts when requests fail or return empty", 
   getCuisines.mockRejectedValueOnce(new Error("Cuisine error"));
   getRestaurants.mockResolvedValueOnce([]);
 
-  render(<Browse openRestaurant={() => {}} />);
+  render(<BrowseWithFilters openRestaurant={() => {}} />);
 
   act(() => {
     jest.advanceTimersByTime(250);
