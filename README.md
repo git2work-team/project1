@@ -97,12 +97,116 @@ All of these run from the project root. The backend tests do not need a `.env` f
 | Lint the frontend (same as CI)               | `npm run -w react-frontend lint`                    |
 | Check formatting                             | `npm run format:check`                              |
 
+### Coverage report
+
+The following results were recorded on the current end-to-end test branch:
+
+| Test suite | Statements | Branches | Functions | Lines |
+|---|---:|---:|---:|---:|
+| Backend Jest report | 84.35% | 81.74% | 85.71% | 84.37% |
+| Frontend source-only Jest report | 55.33% | 51.94% | 50.37% | 56.32% |
+
+The frontend report is below the 80% branch-coverage target. Some frontend
+files, including Browse, Login, and Review, had branches not covered by the
+Jest component tests. The Cypress end-to-end tests exercise Browse and
+sign-up separately, but their execution is not included in this Jest report.
+Additional component tests are needed to improve frontend branch coverage.
+
+The backend “All files” result includes test helpers. The two reports use
+different file selections, so these percentages are reported separately
+rather than as one overall project percentage.
+
+Commands used:
+
+```bash
+npm test -w express-backend -- --coverage
+npm run test:comp -w react-frontend -- --coverage '--collectCoverageFrom=src/**/*.{js,jsx}'
+```
+
 Notes:
 
 - The API acceptance tests are in `packages/express-backend/tests/acceptance`. Each test file matches a Gherkin `.feature` file in `tests/acceptance/features`, and each Given, When and Then step is a comment in the test. They use Supertest to send real HTTP requests to the Express app, with an in-memory database. `npm test` runs them too.
 - The in-memory tests use `mongodb-memory-server`. The first run downloads a MongoDB binary, so it is slow and needs internet. After that it is cached.
 - The backend coverage command has to use `-w express-backend`. Coverage reports go to a `coverage/` folder in each package, which git ignores.
 - CI lints each package with its own ESLint config (the two lint commands above). The root `npm run lint` uses a different config and reports extra errors on the frontend files, so use the package commands to match CI.
+
+### End-to-end acceptance tests
+
+The Cypress end-to-end tests run against the frontend and a temporary
+in-memory database. They do not use the shared MongoDB database.
+
+From the project root, use three terminals:
+
+1. Start the test backend:
+
+   ```bash
+   node packages/express-backend/tests/e2e-server.js
+   ```
+
+2. Start the frontend connected to the test backend:
+
+   ```bash
+   VITE_API_URL=http://localhost:8001 npm run dev -w react-frontend -- --host localhost --port 5173 --strictPort
+   ```
+
+3. Run the browser tests:
+
+   ```bash
+   npx cypress run --project packages/react-frontend
+   ```
+
+Keep the first two terminals running while Cypress runs. Stop them with
+Control + C afterward. The temporary database is discarded when the test
+backend stops.
+
+The automated scenarios and their acceptance criteria are:
+
+**Browse a restaurant**
+
+```gherkin
+Scenario: A visitor searches for and opens a restaurant
+  Given the restaurant list includes E2E Test Cafe
+  When I search for E2E Test Cafe
+  And I open its restaurant card
+  Then I see the E2E Test Cafe restaurant page
+```
+
+**Sign up**
+
+```gherkin
+Scenario: A visitor signs up with valid details
+  Given I am a visitor on the sign-up page
+  When I enter my name, email, and a valid password
+  And I submit the sign-up form
+  Then my account is created
+  And I am taken to the homepage
+```
+
+The Cypress tests and matching feature files are in
+`packages/react-frontend/cypress/e2e`.
+
+### API acceptance criteria
+
+The automated Supertest scenarios include the following GET and POST cases:
+
+```gherkin
+Scenario: A visitor asks for the restaurant list
+  Given there are restaurants with reviews
+  When I ask for the restaurant list
+  Then I get every restaurant back
+  And each restaurant shows its name, rating and number of reviews
+```
+
+```gherkin
+Scenario: A visitor signs up with valid details
+  Given no account exists for my email
+  When I sign up with my name, email and a valid password
+  Then my account is created
+  And I am logged in
+```
+
+The full API scenarios are in
+`packages/express-backend/tests/acceptance/features`.
 
 ## CI/CD and Deployment
 

@@ -122,12 +122,13 @@ function WantToTry(props) {
     return null;
   }
 
-  const shown = spots.filter((spot) => {
+  const shown = spots 
+  .filter((spot) => {
     if (filter === "Not tried") return !spot.tried;
-    if (filter === "Tried") return spot.tried;
+    if(filter === "Tried") return spot.tried;
     return true;
-  });
-
+  })
+  .sort ((first, second) => Number(first.tried) - Number(second.tried));
   let emptyText = "";
   if (!isLoading && shown.length === 0) {
     emptyText =

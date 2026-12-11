@@ -6,7 +6,7 @@
 
 .browse-title {
   margin-bottom: 20px;
-  color: #000000;
+  color: darkgreen;
 }
 
 .browse-controls-wrapper {
@@ -19,7 +19,7 @@
 .browse-search-input {
   width: 100%;
   padding: 10px 14px;
-  border-radius: 8px;
+  border-radius: 999px;
   border: 1px solid #ccc;
 }
 

@@ -116,12 +116,6 @@ async function deleteReview(req, res) {
 async function voteReview(req, res) {
   const userId = req.body.userId;
   const vote = req.body.vote;
-  //error if vote neither -1 nor 1
-  if (vote !== 1 && vote !== -1) {
-    return res.status(400).json({
-      error: "Vote must be 1 or -1",
-    });
-  }
   const review = await Review.findById(req.params.id);
   //error if review is not found
   if (!review) {

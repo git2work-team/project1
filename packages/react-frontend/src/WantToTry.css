@@ -11,7 +11,7 @@
 .wtt-page h1 {
   font-size: 2rem;
   margin: 0 0 20px;
-  color: light-dark(#000000, #ffffff);
+  color: darkgreen;
 }
 
 /* All / Not tried / Tried, styled like the cuisine pills on Browse */
@@ -80,6 +80,7 @@
 .wtt-page button.wtt-photo:hover,
 .wtt-page button.wtt-photo:focus,
 .wtt-page button.wtt-photo:active {
+  position: relative;
   width: 320px;
   flex-shrink: 0;
   display: flex;
@@ -102,6 +103,8 @@
 }
 
 .wtt-photo img {
+  position: absolute;
+  inset: 0;
   display: block;
   width: 100%;
   height: 100%;
@@ -221,13 +224,13 @@
   background: #f3f4f6;
 }
 
-/* orange when tried, like "Saved ✓" on the restaurant page */
+/* green when tried, like "Saved ✓" on the restaurant page */
 .wtt-page button.wtt-btn.wtt-btn-tried,
 .wtt-page button.wtt-btn.wtt-btn-tried:hover,
 .wtt-page button.wtt-btn.wtt-btn-tried:focus,
 .wtt-page button.wtt-btn.wtt-btn-tried:active {
-  background: #f2994a;
-  border-color: #f2994a;
+  background: #236c34;
+  border-color: #236c34;
   color: #ffffff;
 }
 

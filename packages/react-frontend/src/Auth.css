@@ -95,19 +95,22 @@
 .auth-page .auth-btn-orange,
 .auth-page .auth-btn-orange:hover,
 .auth-page .auth-btn-orange:focus {
-  background: #ff9000;
+  background: darkgreen;
+  color: #ffffff;
 }
 
 .auth-page .auth-btn-blue,
 .auth-page .auth-btn-blue:hover,
 .auth-page .auth-btn-blue:focus {
-  background: #0095ff;
+  background: darkgreen;
+  color: #ffffff;
 }
 
 .auth-page .auth-btn-gray,
 .auth-page .auth-btn-gray:hover,
 .auth-page .auth-btn-gray:focus {
   background: #f2f2f2;
+  color: #000000;
 }
 
 .auth-page .auth-or {
