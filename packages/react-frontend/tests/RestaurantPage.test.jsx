@@ -1,6 +1,6 @@
 import React from "react";
 import { jest, test, expect, afterEach } from "@jest/globals";
-import { render, screen, fireEvent } from "@testing-library/react";
+import { act, render, screen, fireEvent } from "@testing-library/react";
 import { logOut, saveCurrentUser } from "../src/auth";
 
 //mock CSS files and return empty object
@@ -140,3 +140,14 @@ test ("signed-in user can vote on a review",
     expect(screen.getAllByText("33%")).toHaveLength(2);
     expect(screen.getByText("4.0 / 5")).toBeTruthy();
   })
+
+test("shows the empty reviews message after loading reviews", async () => {
+  const fetchMock = mockVoteRequests([]);
+
+  await act(async () => {
+    render(<RestaurantPage selectedRestaurant={voteRestaurant} />);
+  });
+
+  expect(fetchMock.mock.calls.some(([url]) => url.includes("/reviews?"))).toBe(true);
+  expect(screen.getByText("No reviews yet.")).toBeTruthy();
+});
