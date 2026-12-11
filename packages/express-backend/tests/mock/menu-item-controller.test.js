@@ -86,6 +86,50 @@ describe("createMenuItem", () => {
     expect(res.status).toHaveBeenCalledWith(201);
     expect(res.json).toHaveBeenCalledWith(created);
   });
+
+  test("returns 400 with the first validation message when the item is not valid", async () => {
+    jest.spyOn(Restaurant, "exists").mockResolvedValue({ _id: "abc" });
+    const error = new Error("validation failed");
+    error.name = "ValidationError";
+    error.errors = { name: { message: "Name can be at most 30 characters" } };
+    jest.spyOn(MenuItem, "create").mockRejectedValue(error);
+    const res = mockRes();
+
+    await menuItemController.createMenuItem(
+      { params: { restaurantId: "abc" }, body: { name: "x", price: 3 } },
+      res
+    );
+
+    expect(res.status).toHaveBeenCalledWith(400);
+    expect(res.json).toHaveBeenCalledWith({ error: "Name can be at most 30 characters" });
+  });
+});
+
+describe("menu item rules", () => {
+  const base = { restaurantId: "507f1f77bcf86cd799439011", name: "Taco", price: 3 };
+
+  test("accepts a name of 30 and a description of 100 characters", () => {
+    const item = new MenuItem({ ...base, name: "n".repeat(30), description: "d".repeat(100) });
+    expect(item.validateSync()).toBeUndefined();
+  });
+
+  test("rejects a name over 30 and a description over 100 characters", () => {
+    const item = new MenuItem({ ...base, name: "n".repeat(31), description: "d".repeat(101) });
+    const errors = item.validateSync().errors;
+    expect(errors.name.message).toBe("Name can be at most 30 characters");
+    expect(errors.description.message).toBe("Description can be at most 100 characters");
+  });
+
+  test("only accepts the five dietary tags", () => {
+    const good = new MenuItem({
+      ...base,
+      restrictions: ["Vegetarian", "Vegan", "Gluten-Free", "Nut-Free", "Spicy"],
+    });
+    expect(good.validateSync()).toBeUndefined();
+
+    const bad = new MenuItem({ ...base, restrictions: ["Keto"] });
+    expect(bad.validateSync()).toBeDefined();
+  });
 });
 
 describe("updateMenuItem", () => {

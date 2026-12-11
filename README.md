@@ -25,7 +25,7 @@ What you can do on the site:
 - Write a review with a star rating and photos
 - Report someone else's review
 - Save places to your Saved list
-- Change your settings (name, profile photo, bio, allergies and foods you do not like)
+- Change your settings (name, profile photo, bio, dietary restrictions and foods you do not like)
 
 ### First time on the site
 
@@ -36,7 +36,7 @@ What you can do on the site:
 5. On a restaurant page, click **Write a review**. Pick a star rating, write a few words, add photos if you want, and click **Post Review**.
 6. Under someone else's review, click **Report**, pick a reason and send it.
 7. On a restaurant page, click **Save**. Then click **Saved** in the top bar to see your saved restaurants.
-8. Click the profile icon, then **Settings**, to change your name, photo, bio or allergies.
+8. Click the profile icon, then **Settings**, to change your name, photo, bio or dietary restrictions.
 
 ## Running it locally (for developers)
 

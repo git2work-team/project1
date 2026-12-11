@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { createMenuItem } from "./api.js";
+import { MENU_TAGS, MAX_NAME_LENGTH, MAX_DESCRIPTION_LENGTH } from "./dietaryRestrictions.js";
 import "./MenuItemForm.css";
 
 function MenuItemForm({ restaurantId, onItemAdded }) {
@@ -65,8 +66,12 @@ function MenuItemForm({ restaurantId, onItemAdded }) {
           value={name}
           onChange={(e) => setName(e.target.value)}
           placeholder="e.g., Cheeseburger"
+          maxLength={MAX_NAME_LENGTH}
           required
         />
+        <span className="char-count">
+          {name.length}/{MAX_NAME_LENGTH}
+        </span>
       </div>
 
       <div className="form-group">
@@ -77,7 +82,11 @@ function MenuItemForm({ restaurantId, onItemAdded }) {
           value={description}
           onChange={(e) => setDescription(e.target.value)}
           placeholder="e.g., Juicy beef patty with cheddar cheese"
+          maxLength={MAX_DESCRIPTION_LENGTH}
         />
+        <span className="char-count">
+          {description.length}/{MAX_DESCRIPTION_LENGTH}
+        </span>
       </div>
 
       <div className="form-group">
@@ -94,10 +103,10 @@ function MenuItemForm({ restaurantId, onItemAdded }) {
         />
       </div>
       <div className="form-group">
-        <label>Dietary Restrictions / Tags</label>
-        <div className="restrictions-checkbox-group" style={{ display: "flex", gap: "12px", flexWrap: "wrap", marginTop: "6px" }}>
-          {["Vegetarian", "Vegan", "Gluten-Free", "Spicy", "Nut-Free"].map((tag) => (
-            <label key={tag} style={{ display: "flex", alignItems: "center", gap: "4px", cursor: "pointer" }}>
+        <label>Dietary tags</label>
+        <div className="restrictions-checkbox-group">
+          {MENU_TAGS.map((tag) => (
+            <label key={tag}>
               <input
                 type="checkbox"
                 value={tag}

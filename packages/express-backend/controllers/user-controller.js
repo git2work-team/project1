@@ -3,6 +3,7 @@ import User from "../tables/user.js";
 import jwt from "jsonwebtoken";
 import googleAuth from "../google-auth.js";
 import cloudinary from "../cloudinary.js";
+import { USER_RESTRICTIONS } from "../tables/dietary-tags.js";
 
 const SALT_ROUNDS = 10;
 const MIN_PASSWORD_LENGTH = 8;
@@ -164,7 +165,7 @@ async function updateUser(req, res) {
     return res.status(403).json({ error: "You can only access your own account" });
   }
 
-  const { fullName, email, bio, allergies, dislikedFoods, profileImageUrl } = req.body;
+  const { fullName, email, bio, dietaryRestrictions, dislikedFoods, profileImageUrl } = req.body;
 
   // Only fields that were sent are changed, so saving a bio doesn't wipe the name.
   // Anything not listed here (passwordHash, googleId, ...) can never be changed this way.
@@ -188,12 +189,17 @@ async function updateUser(req, res) {
     }
     updates.bio = bio;
   }
-  if (allergies !== undefined) {
-    const list = cleanList(allergies);
-    if (!list) {
-      return res.status(400).json({ error: "Allergies must be a list of text" });
+  if (dietaryRestrictions !== undefined) {
+    // only the options from the settings page are allowed, and each is kept once
+    if (
+      !Array.isArray(dietaryRestrictions) ||
+      dietaryRestrictions.some((item) => !USER_RESTRICTIONS.includes(item))
+    ) {
+      return res
+        .status(400)
+        .json({ error: `Dietary restrictions must be from: ${USER_RESTRICTIONS.join(", ")}` });
     }
-    updates.allergies = list;
+    updates.dietaryRestrictions = [...new Set(dietaryRestrictions)];
   }
   if (dislikedFoods !== undefined) {
     const list = cleanList(dislikedFoods);

@@ -159,3 +159,42 @@
 .settings-remove-photo:hover {
   border-color: #5f5f5f;
 }
+
+/* Dietary restrictions: a row of checkboxes */
+.settings-restrictions {
+  margin: 1rem 0 0.5rem;
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+}
+
+.settings-restrictions legend {
+  font-weight: 600;
+}
+
+.settings-checkboxes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+}
+
+.settings-restrictions .settings-checkboxes {
+  margin-bottom: 0.5rem;
+}
+
+.settings-checkboxes label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-weight: 400;
+  cursor: pointer;
+}
+
+.settings-card .settings-checkboxes input {
+  width: auto;
+  margin: 0;
+}
+
+.settings-restrictions .settings-hint {
+  margin: 0;
+}

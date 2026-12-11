@@ -236,7 +236,7 @@
 
 .wtt-message {
   margin: 0 0 16px;
-  color: #6f6f6f;
+  color: light-dark(#4b5563, #d1d5db);
 }
 
 .wtt-message-error {

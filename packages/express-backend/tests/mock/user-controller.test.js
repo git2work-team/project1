@@ -219,34 +219,64 @@ describe("updateUser", () => {
     );
   });
 
-  test("trims the lists and drops empty items", async () => {
+  test("trims the foods list, drops empty items and keeps each restriction once", async () => {
     jest.spyOn(User, "findByIdAndUpdate").mockResolvedValue({ _id: "1" });
     const req = {
       params: { id: "1" },
       user: { id: "1" },
-      body: { allergies: [" peanuts ", ""], dislikedFoods: ["  ", "pork"] },
+      body: { dietaryRestrictions: ["Vegan", "Nut-Free", "Vegan"], dislikedFoods: ["  ", "pork"] },
     };
 
     await userController.updateUser(req, mockRes());
 
     expect(User.findByIdAndUpdate).toHaveBeenCalledWith(
       "1",
-      { allergies: ["peanuts"], dislikedFoods: ["pork"] },
+      { dietaryRestrictions: ["Vegan", "Nut-Free"], dislikedFoods: ["pork"] },
       { returnDocument: "after", runValidators: true }
     );
   });
 
-  test("returns 400 when a list is not a list of text", async () => {
+  test("returns 400 when the foods are not a list of text", async () => {
     const updateSpy = jest.spyOn(User, "findByIdAndUpdate");
     const res = mockRes();
 
     await userController.updateUser(
-      { params: { id: "1" }, user: { id: "1" }, body: { allergies: "peanuts" } },
+      { params: { id: "1" }, user: { id: "1" }, body: { dislikedFoods: "pork" } },
       res
     );
 
     expect(res.status).toHaveBeenCalledWith(400);
     expect(updateSpy).not.toHaveBeenCalled();
+  });
+
+  test("returns 400 for a dietary restriction that is not in the list", async () => {
+    const updateSpy = jest.spyOn(User, "findByIdAndUpdate");
+
+    // Spicy is a menu tag only, and a plain string is not a list
+    for (const dietaryRestrictions of [["Spicy"], ["peanuts"], "Vegan", [{ $gt: "" }]]) {
+      const res = mockRes();
+      await userController.updateUser(
+        { params: { id: "1" }, user: { id: "1" }, body: { dietaryRestrictions } },
+        res
+      );
+      expect(res.status).toHaveBeenCalledWith(400);
+    }
+    expect(updateSpy).not.toHaveBeenCalled();
+  });
+
+  test("no longer accepts the old allergies field", async () => {
+    jest.spyOn(User, "findByIdAndUpdate").mockResolvedValue({ _id: "1" });
+
+    await userController.updateUser(
+      { params: { id: "1" }, user: { id: "1" }, body: { allergies: ["peanuts"], bio: "Hi" } },
+      mockRes()
+    );
+
+    expect(User.findByIdAndUpdate).toHaveBeenCalledWith(
+      "1",
+      { bio: "Hi" },
+      { returnDocument: "after", runValidators: true }
+    );
   });
 
   test("returns 400 when the bio is not text", async () => {

@@ -1,4 +1,9 @@
 import mongoose from "mongoose";
+import { MENU_TAGS } from "./dietary-tags.js";
+
+// same limits as the menu item form on the frontend
+export const MAX_NAME_LENGTH = 30;
+export const MAX_DESCRIPTION_LENGTH = 100;
 
 const MenuItemSchema = new mongoose.Schema(
   {
@@ -12,12 +17,15 @@ const MenuItemSchema = new mongoose.Schema(
       type: String,
       required: true,
       trim: true,
-      maxlength: [100, "Item name must be 100 characters or fewer."],
+      maxlength: [MAX_NAME_LENGTH, `Name can be at most ${MAX_NAME_LENGTH} characters`],
     },
     description: {
       type: String,
       trim: true,
-      maxlength: [500, "Description must be 500 characters or fewer."],
+      maxlength: [
+        MAX_DESCRIPTION_LENGTH,
+        `Description can be at most ${MAX_DESCRIPTION_LENGTH} characters`,
+      ],
     },
     price: {
       type: Number,
@@ -25,7 +33,12 @@ const MenuItemSchema = new mongoose.Schema(
       min: [0, "Price cannot be negative"],
     },
     restrictions: {
-      type: [String],
+      type: [
+        {
+          type: String,
+          enum: { values: MENU_TAGS, message: "{VALUE} is not a dietary tag" },
+        },
+      ],
       default: [],
     },
   },

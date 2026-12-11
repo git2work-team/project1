@@ -117,7 +117,7 @@ describe("updateUser", () => {
     const user = await User.create({ fullName: "A", email: "a@b.com", passwordHash: "hash" });
 
     expect(user.bio).toBe("");
-    expect(user.allergies).toEqual([]);
+    expect(user.dietaryRestrictions).toEqual([]);
     expect(user.dislikedFoods).toEqual([]);
     expect(user.profileImageUrl).toBeNull();
   });
@@ -131,7 +131,7 @@ describe("updateUser", () => {
       {
         params: { id },
         user: { id },
-        body: { bio: " Loves tacos ", allergies: ["peanuts", " "], dislikedFoods: ["pork"] },
+        body: { bio: " Loves tacos ", dietaryRestrictions: ["Vegan", "Gluten-Free"], dislikedFoods: ["pork"] },
       },
       res
     );
@@ -139,7 +139,7 @@ describe("updateUser", () => {
     const updated = await User.findById(id);
     expect(updated.fullName).toBe("A");
     expect(updated.bio).toBe("Loves tacos");
-    expect(updated.allergies).toEqual(["peanuts"]);
+    expect(updated.dietaryRestrictions).toEqual(["Vegan", "Gluten-Free"]);
     expect(updated.dislikedFoods).toEqual(["pork"]);
   });
 
@@ -157,19 +157,18 @@ describe("updateUser", () => {
     expect((await User.findById(id)).bio).toBe("");
   });
 
-  test("returns 400 when there are too many allergies", async () => {
+  test("returns 400 and saves nothing for a restriction outside the list", async () => {
     const user = await User.create({ fullName: "A", email: "a@b.com", passwordHash: "hash" });
     const id = user._id.toString();
     const res = mockRes();
-    const tooMany = Array.from({ length: 21 }, (_, i) => `food${i}`);
 
     await userController.updateUser(
-      { params: { id }, user: { id }, body: { allergies: tooMany } },
+      { params: { id }, user: { id }, body: { dietaryRestrictions: ["Vegan", "Spicy"] } },
       res
     );
 
     expect(res.status).toHaveBeenCalledWith(400);
-    expect((await User.findById(id)).allergies).toEqual([]);
+    expect((await User.findById(id)).dietaryRestrictions).toEqual([]);
   });
 
   test("never changes the password hash or Google id", async () => {

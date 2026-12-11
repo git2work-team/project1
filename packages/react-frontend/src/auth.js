@@ -1,6 +1,6 @@
 // Remembers who is logged in, in the browser's localStorage, so it stays after a refresh.
 // Only the id, name, email, and profile photo are kept, never the password. Private details
-// like the bio and allergies stay on the server and are only loaded on the settings page.
+// like the bio and dietary restrictions stay on the server and are only loaded on the settings page.
 const TOKEN_KEY = "sloFoodsToken";
 const KEY = "sloFoodsUser";
 // Sent on window when the saved user changes, so the navbar can show the new name and photo
