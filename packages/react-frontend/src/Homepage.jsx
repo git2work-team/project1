@@ -72,7 +72,7 @@ function Homepage(props) {
           <input
             type="text"
             className="search-input"
-            placeholder="Search restaurants, cuisines..."
+            placeholder="🔎 Search restaurants, cuisines..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
           />
