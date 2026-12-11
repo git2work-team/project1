@@ -1,13 +1,19 @@
 html {
   scroll-behavior: smooth;
 }
+
 .restaurantPage {
-  padding: 0 15%;
+  padding: 2rem 15%;
+  font-family: Arial, sans-serif;
+  color: #111827;
 }
+
 .restaurantFeatures {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
 }
 
 .restaurantRating {
@@ -28,6 +34,7 @@ html {
 .dietaryTags {
   display: flex;
   gap: 10px;
+  flex-wrap: wrap;
 }
 
 .restaurantHeader {
@@ -43,6 +50,7 @@ html {
 .restaurantHeader p {
   margin: 0;
   font-size: 15px;
+  color: #4b5563;
 }
 
 .restaurantHeader h1,
@@ -55,11 +63,15 @@ html {
   font-size: 4rem;
   font-weight: 600;
   line-height: 1.1;
+  color: #14532d;
 }
 
 .photos {
   height: 600px;
-  background-color: grey;
+  background-color: #f3f7f4;
+  border: 1px solid #e1eae4;
+  border-radius: 16px;
+  overflow: hidden;
 }
 
 .restaurantDetails {
@@ -70,28 +82,35 @@ html {
   gap: 40px;
   align-items: flex-start;
 }
+
 .restaurantDetails > section:nth-child(odd) {
   width: 60%;
 }
+
 .restaurantDetails > section:nth-child(even) {
   width: 35%;
 }
+
 .restaurantContacts {
   text-align: left;
-  border: 1px solid #d6d6d6;
+  border: 1px solid #e1eae4;
+  background-color: #ffffff;
   width: 85%;
   box-sizing: border-box;
   padding: 24px;
   overflow-wrap: anywhere;
   justify-self: end;
-  border-radius: 5px;
+  border-radius: 12px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.04);
 }
 
 .restaurantContacts h2 {
   margin-top: 0;
   margin-bottom: 24px;
   text-align: center;
+  color: #14532d;
 }
+
 .locationLayout {
   display: flex;
   gap: 16px;
@@ -102,7 +121,10 @@ html {
   display: block;
   width: 100%;
   min-width: 0;
+  border-radius: 10px;
+  overflow: hidden;
 }
+
 .restaurantMapPreview iframe {
   display: block;
   width: 100%;
@@ -121,12 +143,18 @@ html {
   justify-self: end;
   box-sizing: border-box;
   padding: 24px;
-  border: 1px solid #d6d6d6;
+  border: 1px solid #e1eae4;
+  background-color: #ffffff;
+  border-radius: 12px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.04);
 }
+
 .restaurantHours h2 {
   margin-top: 0;
   text-align: center;
+  color: #14532d;
 }
+
 .restaurantHours p {
   margin: 0;
   line-height: 2;
@@ -136,28 +164,38 @@ html {
 .restaurantPage .tabs {
   display: flex;
   flex-wrap: wrap;
-  gap: 0 24px;
+  gap: 8px 16px;
   width: 100%;
-  margin-top: 10px;
+  margin-top: 14px;
 }
 
 .restaurantPage .tabs a {
-  color: #777777;
+  color: #14532d;
+  background-color: #f3f7f4;
+  border: 1px solid #e1eae4;
+  border-radius: 999px;
   font-weight: 700;
-  padding: 10px 0;
+  padding: 8px 16px;
   text-decoration: none;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
 }
 
 .restaurantPage .tabs a:hover,
 .restaurantPage .tabs a:focus-visible {
-  color: #777777;
-  text-decoration: underline;
+  background-color: #14532d;
+  border-color: #14532d;
+  color: #ffffff;
+  text-decoration: none;
 }
 
 .rating-ratingBars {
-  border: 1px solid #d6d6d6;
+  border: 1px solid #e1eae4;
+  background-color: #ffffff;
+  border-radius: 12px;
+  overflow: hidden;
   display: flex;
 }
+
 .ratingBox {
   width: 12rem;
   max-width: 100%;
@@ -167,20 +205,26 @@ html {
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  border: 1px solid #d6d6d6;
+  border-right: 1px solid #e1eae4;
+  background-color: #f3f7f4;
   text-align: center;
 }
+
 .ratingBox p {
   margin: 0;
 }
+
 .ratingNumber {
   font-size: 40px;
   font-weight: 600;
+  color: #14532d;
 }
+
 .ratingBarsBox {
   flex: 1;
   min-width: 0;
   height: 100%;
+  padding: 12px 0;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -188,27 +232,32 @@ html {
 }
 
 .ratingBar {
-  background-color: grey;
+  background-color: #e5ebe7;
   width: 70%;
   height: 20px;
   margin: 5px 0;
-  border-radius: 2px;
+  border-radius: 999px;
+  overflow: hidden;
 }
 
 .ratingBarToFill {
   height: 100%;
-  background-color: orange;
+  background-color: #14532d;
+  border-radius: 999px;
 }
+
 .ratingBarRow {
   display: flex;
   justify-content: center;
   align-items: center;
   width: 90%;
 }
+
 .ratingBarRow > span {
   width: 50px;
   flex-shrink: 0;
 }
+
 .reviewCard {
   display: block;
   width: 100%;
@@ -217,14 +266,17 @@ html {
   text-align: left;
   font-size: 18px;
   font-weight: 600;
-  background: white;
-  border: 1px solid lightgray;
-  border-radius: 8px;
+  background: #ffffff;
+  color: #14532d;
+  border: 1px solid #e1eae4;
+  border-radius: 12px;
   cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
 }
 
 .reviewCard:hover {
-  background: #f5f5f5;
+  background: #f3f7f4;
+  border-color: #14532d;
 }
 
 /* One review in the list: tight spacing inside, extra space between reviews */
@@ -232,6 +284,7 @@ html {
   margin-top: 18px;
   margin-bottom: 18px;
   padding-bottom: 25px;
+  border-bottom: 1px solid #e5ebe7;
 }
 
 .reviewItem p {
@@ -254,10 +307,10 @@ html {
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  border: 1px solid #d2d2d2;
+  border: 1px solid #d1d5db;
   border-radius: 50%;
-  background: #f2f2f2;
-  color: #5f5f5f;
+  background: #f3f7f4;
+  color: #14532d;
 }
 
 .reviewAvatar .avatar-img {
@@ -275,6 +328,7 @@ html {
 .reviewUser {
   font-weight: 700;
   font-size: 20px;
+  color: #111827;
 }
 
 .reviewRatingDate {
@@ -295,7 +349,7 @@ html {
   max-width: 100%;
   object-fit: cover;
   object-position: center;
-  border-radius: 2px;
+  border-radius: 10px;
   margin-top: 12px;
 }
 
@@ -310,11 +364,15 @@ html {
   background: none;
   border: none;
   padding: 0;
-  color: inherit;
-  opacity: 0.75;
+  color: #14532d;
+  opacity: 0.8;
   font-size: 14px;
   text-decoration: underline;
   cursor: pointer;
+}
+
+.reportReview button.reportButton:hover {
+  opacity: 1;
 }
 
 .reportForm {
@@ -339,6 +397,27 @@ html {
 
 .reportMessage {
   font-size: 14px;
-  color: inherit;
-  opacity: 0.75;
+  color: #14532d;
+  opacity: 0.85;
+}
+
+@media (max-width: 900px) {
+  .restaurantPage {
+    padding: 1.5rem 5%;
+  }
+
+  .restaurantHeader h1 {
+    font-size: 2.5rem;
+  }
+
+  .restaurantDetails > section:nth-child(odd),
+  .restaurantDetails > section:nth-child(even) {
+    width: 100%;
+  }
+
+  .restaurantContacts,
+  .restaurantHours {
+    width: 100%;
+    justify-self: stretch;
+  }
 }

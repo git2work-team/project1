@@ -18,9 +18,12 @@
 
 .browse-search-input {
   width: 100%;
-  padding: 10px 14px;
+  min-height: 58px;
+  padding: 14px 24px;
   border-radius: 999px;
   border: 1px solid #ccc;
+  font-size: 1.2rem;
+  box-sizing: border-box;
 }
 
 .browse-filter-row {
