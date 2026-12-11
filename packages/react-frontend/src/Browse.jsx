@@ -1,28 +1,33 @@
-import React, { useState, useEffect, useRef} from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { getRestaurants, getCuisines } from "./api.js";
 import RestaurantCard from "./RestaurantCard";
 import "./Browse.css";
 function Browse(props) {
-  const [searchTerm, setSearchTerm] = useState(props.initialSearch || "");
-  const [selectedCuisines, setSelectedCuisines] = useState([]);
+  const { searchTerm, selectedCuisines, sortBy } = props;
+  function changeFilters(changes) {
+    props.onFiltersChange({
+      searchTerm,
+      selectedCuisines,
+      sortBy,
+      ...changes,
+    });
+  }
   const [restaurants, setRestaurants] = useState([]);
   const [loadStatus, setLoadStatus] = useState("loading");
   const [cuisinesFailed, setCuisinesFailed] = useState(false);
-  const [sortBy, setSortBy] = useState("");
   const [cuisinesList, setCuisinesList] = useState([]);
   const [isCuisineOpen, setIsCuisineOpen] = useState(false);
 
   const dropdownRef = useRef(null);
-  
+
   useEffect(() => {
     const handleClickOutside = (event) => {
-      if(dropdownRef.current && !dropdownRef.current.contains(event.target)) {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
         setIsCuisineOpen(false);
       }
     };
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
-
   }, []);
 
   useEffect(() => {
@@ -34,11 +39,12 @@ function Browse(props) {
       })
       .catch(() => setCuisinesFailed(true));
   }, []);
+  const cuisineKey = JSON.stringify(selectedCuisines);
 
   useEffect(() => {
     let active = true;
     const timer = setTimeout(() => {
-      getRestaurants({ search: searchTerm, cuisine: selectedCuisines })
+      getRestaurants({ search: searchTerm, cuisine: JSON.parse(cuisineKey) })
         .then((data) => {
           if (!active) return;
           setRestaurants(data);
@@ -53,30 +59,24 @@ function Browse(props) {
       active = false;
       clearTimeout(timer);
     };
-  }, [searchTerm, selectedCuisines]);
-
+  }, [searchTerm, cuisineKey]);
 
   const formatCuisineLabel = (str) => {
     if (!str) return "";
-    return str
-      .replace(/_/g, " ")
-      .replace(/\b\w/g, (char) => char.toUpperCase());
+    return str.replace(/_/g, " ").replace(/\b\w/g, (char) => char.toUpperCase());
   };
 
   const handleCuisineToggle = (cuisine) => {
     setLoadStatus("loading");
-    if (selectedCuisines.includes(cuisine)) {
-      setSelectedCuisines(selectedCuisines.filter((c) => c !== cuisine));
-    } else {
-      setSelectedCuisines([...selectedCuisines, cuisine]);
-    }
+    const nextCuisines = selectedCuisines.includes(cuisine)
+      ? selectedCuisines.filter((value) => value !== cuisine)
+      : [...selectedCuisines, cuisine];
+    changeFilters({ selectedCuisines: nextCuisines });
   };
 
   const handleClearFilters = () => {
     if (searchTerm || selectedCuisines.length) setLoadStatus("loading");
-    setSearchTerm("");
-    if (selectedCuisines.length) setSelectedCuisines([]);
-    setSortBy("");
+    changeFilters({ searchTerm: "", selectedCuisines: [], sortBy: "" });
   };
 
   const sortedRestaurants = [...restaurants].sort((a, b) => {
@@ -93,7 +93,7 @@ function Browse(props) {
   });
 
   return (
-    <div className = "browse-container">
+    <div className="browse-container">
       <h1 className="browse-title">Browse Restaurants</h1>
 
       <div className="browse-controls-wrapper">
@@ -103,13 +103,12 @@ function Browse(props) {
           value={searchTerm}
           onChange={(e) => {
             setLoadStatus("loading");
-            setSearchTerm(e.target.value);
+            changeFilters({ searchTerm: e.target.value });
           }}
           className="browse-search-input"
         />
 
         <div className="browse-filter-row">
-          
           <div ref={dropdownRef} className="cuisine-dropdown-container">
             <button
               type="button"
@@ -131,9 +130,7 @@ function Browse(props) {
               }}
             >
               <span>
-                {selectedCuisines.length > 0
-                  ? `Cuisines (${selectedCuisines.length})`
-                  : "Cuisines"}
+                {selectedCuisines.length > 0 ? `Cuisines (${selectedCuisines.length})` : "Cuisines"}
               </span>
               <span style={{ fontSize: "11px" }}>{isCuisineOpen ? "▲" : "▼"}</span>
             </button>
@@ -190,7 +187,7 @@ function Browse(props) {
 
           <select
             value={sortBy}
-            onChange={(e) => setSortBy(e.target.value)}
+            onChange={(e) => changeFilters({ sortBy: e.target.value })}
             className="browse-sort-select"
           >
             <option value="">Sort By: Default</option>
@@ -199,11 +196,7 @@ function Browse(props) {
             <option value="az">Alphabetical (A-Z)</option>
           </select>
 
-          <button
-            type="button"
-            onClick={handleClearFilters}
-            className="clear-filters-btn"
-          >
+          <button type="button" onClick={handleClearFilters} className="clear-filters-btn">
             <span className="btn-text">Clear Filters</span>
           </button>
         </div>
