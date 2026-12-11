@@ -132,19 +132,25 @@ html {
   line-height: 2;
   white-space: pre-line;
 }
-.tabs {
-  margin-top: 10px;
+.restaurantPage .tabs {
   display: flex;
-  width: 33%;
-  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0 24px;
+  width: 100%;
+  margin-top: 10px;
 }
-.tabs a {
-  color: black;
+
+.restaurantPage .tabs a {
+  color: #ffffff;
+  font-weight: 700;
   padding: 10px 0;
-}
-.tabs a:hover {
-  color: darkgreen;
   text-decoration: none;
+}
+
+.restaurantPage .tabs a:hover,
+.restaurantPage .tabs a:focus-visible {
+  color: #ffffff;
+  text-decoration: underline;
 }
 
 .rating-ratingBars {
