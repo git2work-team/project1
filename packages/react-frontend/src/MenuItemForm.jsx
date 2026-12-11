@@ -62,6 +62,7 @@ function MenuItemForm({ restaurantId, onItemAdded }) {
         <input
           id="itemName"
           type="text"
+          maxLength={100}
           value={name}
           onChange={(e) => setName(e.target.value)}
           placeholder="e.g., Cheeseburger"
@@ -77,6 +78,7 @@ function MenuItemForm({ restaurantId, onItemAdded }) {
         <label htmlFor="itemDescription">Description</label>
         <textarea
           id="itemDescription"
+          maxLength={500}
           value={description}
           onChange={(e) => setDescription(e.target.value)}
           placeholder="e.g., Juicy beef patty with cheddar cheese"
