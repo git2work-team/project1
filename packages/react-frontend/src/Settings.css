@@ -11,6 +11,7 @@
 .settings-page h1 {
   font-size: 2rem;
   margin: 0 0 16px;
+  color: darkgreen;
 }
 
 .settings-card {
@@ -104,9 +105,9 @@
   align-self: flex-start;
   margin: 16px 0 0;
   padding: 10px 24px;
-  border: 1px solid #f2994a;
+  border: 1px solid darkgreen;
   border-radius: 4px;
-  background: #f2994a;
+  background: darkgreen;
   color: #ffffff;
   font-size: 1rem;
   font-weight: 400;

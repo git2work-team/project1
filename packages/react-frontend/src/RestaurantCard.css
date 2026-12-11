@@ -22,11 +22,14 @@
 
 .card-photo-container {
   width: 200px;
-  min-height: 220px; 
-  background-color: #f3f4f6;
-  float: left; 
+  min-height: 220px;
+  background: linear-gradient(180deg, #f6fff9 0%, rgb(82, 141, 82) 50%, darkgreen 100%);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  float: left;
 }
-
 
 .card-photo {
   display: block;
