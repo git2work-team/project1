@@ -125,3 +125,9 @@ test ("signed-in user can vote on a review",
     expect(screen.getAllByText("33%")).toHaveLength(2);
     expect(screen.getByText("4.0 / 5")).toBeTruthy();
   })
+
+test("shows 'no reviews yet.' message when there are no reviews", async() => {
+  mockVoteRequests([]);
+  render(<RestaurantPage selectedRestaurant={voteRestaurant} />);
+  expect(await screen.findByText("No reviews yet.")).toBeTruthy();
+})
