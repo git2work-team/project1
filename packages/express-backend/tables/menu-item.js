@@ -12,6 +12,7 @@ const MenuItemSchema = new mongoose.Schema(
       type: String,
       required: true,
       trim: true,
+      maxlength: [100, "Item name must be 100 characters or fewer."],
     },
     description: {
       type: String,

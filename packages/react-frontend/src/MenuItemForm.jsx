@@ -61,6 +61,7 @@ function MenuItemForm({ restaurantId, onItemAdded }) {
         <input
           id="itemName"
           type="text"
+          maxLength={100}
           value={name}
           onChange={(e) => setName(e.target.value)}
           placeholder="e.g., Cheeseburger"
