@@ -80,6 +80,7 @@
 .wtt-page button.wtt-photo:hover,
 .wtt-page button.wtt-photo:focus,
 .wtt-page button.wtt-photo:active {
+  position: relative;
   width: 320px;
   flex-shrink: 0;
   display: flex;
@@ -102,6 +103,8 @@
 }
 
 .wtt-photo img {
+  position: absolute;
+  inset: 0;
   display: block;
   width: 100%;
   height: 100%;
