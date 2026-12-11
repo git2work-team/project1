@@ -132,6 +132,7 @@ html {
   line-height: 2;
   white-space: pre-line;
 }
+
 .restaurantPage .tabs {
   display: flex;
   flex-wrap: wrap;
@@ -141,7 +142,7 @@ html {
 }
 
 .restaurantPage .tabs a {
-  color: #ffffff;
+  color: #777777;
   font-weight: 700;
   padding: 10px 0;
   text-decoration: none;
@@ -149,7 +150,7 @@ html {
 
 .restaurantPage .tabs a:hover,
 .restaurantPage .tabs a:focus-visible {
-  color: #ffffff;
+  color: #777777;
   text-decoration: underline;
 }
 
