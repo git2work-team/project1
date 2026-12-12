@@ -99,12 +99,14 @@ All of these run from the project root. The backend tests do not need a `.env` f
 
 ### Coverage report
 
+(backend 80.95%, frontend 75.5%)
+
 The following results were recorded on the current end-to-end test branch:
 
 | Test suite | Statements | Branches | Functions | Lines |
 |---|---:|---:|---:|---:|
-| Backend Jest report | 84.35% | 81.74% | 85.71% | 84.37% |
-| Frontend source-only Jest report | 55.33% | 51.94% | 50.37% | 56.32% |
+| Backend Jest report | 84.21% | 80.95% | 86.07% | 84.20% |
+| Frontend source-only Jest report | 78.89% | 75.50% | 73.94% | 79.83% |
 
 The frontend report is below the 80% branch-coverage target. Some frontend
 files, including Browse, Login, and Review, had branches not covered by the
